@@ -23,7 +23,6 @@ typedef struct {
   char slot_5[16];    // Complication slot 5
   char slot_6[16];    // Complication slot 6
   char step_goal[8];  // Steps goal
-
   int current_temp;
   int current_code;
   char sunrise[8];
@@ -35,6 +34,7 @@ typedef struct {
   int moon_phase;
   int uv_index_max;
   int phone_battery;
+  char time_style[8];  // ANALOG or DIGITAL
 } PersistData;
 
 void data_init();

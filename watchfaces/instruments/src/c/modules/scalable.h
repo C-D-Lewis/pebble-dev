@@ -8,6 +8,7 @@ typedef enum {
   SFI_Date,
   SFI_DateLarge,
   SFI_Label,
+  SFI_TimeLarge,
 } ScalableFontId;
 
 void scalable_init();

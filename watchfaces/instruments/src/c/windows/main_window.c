@@ -29,115 +29,6 @@ static void draw_text_bubble(GContext *ctx, GRect bounds, char *text, GTextAlign
   );
 }
 
-static void draw_date_and_time_display(GContext *ctx, GRect bounds, struct tm *t, GPoint center) {
-  if (!s_tapped) {
-    // Day of week
-    static char dow_buff[8];
-    strftime(dow_buff, sizeof(dow_buff), "%a", t);
-    graphics_context_set_text_color(ctx, GColorLightGray);
-    graphics_draw_text(
-      ctx,
-      dow_buff,
-      scl_get_font(SFI_Date),
-      GRect(scl_x(610), scl_y(360), 30, bounds.size.h),
-      GTextOverflowModeWordWrap,
-      GTextAlignmentCenter,
-      NULL
-    );
-
-    // Day
-    static char day_buff[6];
-    strftime(day_buff, sizeof(day_buff), "%d", t);
-    graphics_context_set_text_color(ctx, GColorWhite);
-    graphics_draw_text(
-      ctx,
-      day_buff,
-      scl_get_font(SFI_DateLarge),
-      GRect(scl_x(610), scl_y(430), 30, 100),
-      GTextOverflowModeWordWrap,
-      GTextAlignmentCenter,
-      NULL
-    );
-
-    // Month
-    static char month_buff[8];
-    strftime(month_buff, sizeof(month_buff), "%b", t);
-    graphics_context_set_text_color(ctx, GColorLightGray);
-    graphics_draw_text(
-      ctx,
-      month_buff,
-      scl_get_font(SFI_Date),
-      GRect(scl_x(610), scl_y(545), 30, 100),
-      GTextOverflowModeWordWrap,
-      GTextAlignmentCenter,
-      NULL
-    );
-  }
-
-  // Day progress hand
-  graphics_context_set_stroke_color(ctx, GColorWhite);
-  graphics_context_set_stroke_width(ctx, DAY_HAND_W);
-  GPoint day_hand_start = util_make_hand_point(
-    s_day_prog_ang,
-    TRIG_MAX_ANGLE,
-    center.x - OUTER_RING_INSET - 1,
-    center
-  );
-  GPoint day_hand_end = util_make_hand_point(
-    s_day_prog_ang,
-    TRIG_MAX_ANGLE,
-    CENTER_POST_W - 1,
-    center
-  );
-  graphics_draw_line(ctx, day_hand_start, day_hand_end); 
-
-  if (s_tapped) {
-    // Show time over center post
-    static char time_buff[8];
-    strftime(time_buff, sizeof(time_buff), "%H:%M", t);
-    draw_text_bubble(
-      ctx,
-      GRect(scl_x(380), scl_y(430), scl_x(255), scl_y(145)),
-      time_buff,
-      GTextAlignmentCenter,
-      scl_get_font(SFI_DateLarge)
-    );
-  }
-}
-
-static void draw_weather(GContext *ctx, GRect bounds) {
-  if (s_tapped) return;
-
-  PersistData *persist_data = data_get_persist_data();
-
-  // Weather icon
-  graphics_draw_bitmap_in_rect(
-    ctx,
-    s_weather_bitmap,
-    GRect(scl_x(240), scl_y(450), ICON_SIZE, ICON_SIZE)
-  );
-
-  // Temperature
-  static char temp_buff[8];
-  if (persist_data->current_code == DATA_EMPTY) {
-    snprintf(temp_buff, sizeof(temp_buff), " ");
-  } else if (persist_data->current_code == DATA_ERROR) {
-    snprintf(temp_buff, sizeof(temp_buff), "ERR");
-  } else {
-    snprintf(temp_buff, sizeof(temp_buff), "%d", util_convert_temp(persist_data->current_temp));
-  }
-  graphics_context_set_text_color(ctx, GColorLightGray);
-  graphics_draw_text(
-    ctx,
-    temp_buff,
-    scl_get_font(SFI_Weather),
-    GRect(scl_x(355), scl_y(450), 30, 100),
-    GTextOverflowModeWordWrap,
-    GTextAlignmentLeft,
-    NULL
-  );
-}
-
 static void draw_decorations(GContext *ctx, GRect bounds, GPoint center) {
   // Day arcs
   graphics_context_set_stroke_color(ctx, GColorWhite);
@@ -190,7 +81,156 @@ static void draw_decorations(GContext *ctx, GRect bounds, GPoint center) {
   }
 }
 
-static void draw_center_post(GContext *ctx, GPoint center) {
+static void draw_date(GContext *ctx, GRect bounds, struct tm *t, bool is_analog) {
+  // Conditional positions
+
+  static char dow_buff[8];
+  strftime(dow_buff, sizeof(dow_buff), "%a", t);
+  static char day_buff[8];
+  strftime(day_buff, sizeof(day_buff), "%d", t);
+  static char month_buff[8];
+  strftime(month_buff, sizeof(month_buff), "%b", t);
+
+  if (is_analog && s_tapped) return;
+
+  GRect dow_r, day_r, month_r;
+  if (is_analog) {
+    dow_r = GRect(scl_x(610), scl_y(360), 30, 100);
+    day_r = GRect(scl_x(610), scl_y(430), 30, 100);
+    month_r = GRect(scl_x(610), scl_y(545), 30, 100);
+  } else {
+    dow_r = GRect(scl_x(330), scl_y(610), 30, 100);
+    day_r = GRect(scl_x(445), scl_y(590), 30, 100);
+    month_r = GRect(scl_x(560), scl_y(610), 30, 100);
+  }
+   
+  // Day of week
+  graphics_context_set_text_color(ctx, GColorLightGray);
+  graphics_draw_text(
+    ctx,
+    dow_buff,
+    scl_get_font(SFI_Date),
+    dow_r,
+    GTextOverflowModeWordWrap,
+    GTextAlignmentCenter,
+    NULL
+  );
+
+  // Day
+  graphics_context_set_text_color(ctx, GColorWhite);
+  graphics_draw_text(
+    ctx,
+    day_buff,
+    scl_get_font(SFI_DateLarge),
+    day_r,
+    GTextOverflowModeWordWrap,
+    GTextAlignmentCenter,
+    NULL
+  );
+
+  // Month
+  graphics_context_set_text_color(ctx, GColorLightGray);
+  graphics_draw_text(
+    ctx,
+    month_buff,
+    scl_get_font(SFI_Date),
+    month_r,
+    GTextOverflowModeWordWrap,
+    GTextAlignmentCenter,
+    NULL
+  );
+}
+
+static void draw_time(GContext *ctx, struct tm *t, GPoint center, bool is_analog) {
+  // Day progress hand (analog and digital)
+  graphics_context_set_stroke_color(ctx, GColorWhite);
+  graphics_context_set_stroke_width(ctx, DAY_HAND_W);
+  const int hand_outer_l = center.x - OUTER_RING_INSET - 1;
+  GPoint day_hand_start = util_make_hand_point(
+    s_day_prog_ang,
+    TRIG_MAX_ANGLE,
+    hand_outer_l,
+    center
+  );
+  const int hand_inner_l = is_analog ? CENTER_POST_W - 1 : hand_outer_l - OUTER_RING_INSET + 1;
+  GPoint day_hand_end = util_make_hand_point(
+    s_day_prog_ang,
+    TRIG_MAX_ANGLE,
+    hand_inner_l,
+    center
+  );
+  graphics_draw_line(ctx, day_hand_start, day_hand_end); 
+
+  // Show time over center post if analog
+  static char time_buff[8];
+  strftime(time_buff, sizeof(time_buff), "%H:%M", t);
+  if (is_analog && s_tapped) {
+    draw_text_bubble(
+      ctx,
+      GRect(scl_x(380), scl_y(430), scl_x(255), scl_y(145)),
+      time_buff,
+      GTextAlignmentCenter,
+      scl_get_font(SFI_DateLarge)
+    );
+  }
+  // Big font, center
+  if (!is_analog) {
+    graphics_context_set_text_color(ctx, s_connected ? GColorWhite : GColorDarkGray);
+    graphics_draw_text(
+      ctx,
+      time_buff,
+      scl_get_font(SFI_TimeLarge),
+      GRect(scl_x(0), scl_y(375), PS_DISP_W, scl_y(500)),
+      GTextOverflowModeWordWrap,
+      GTextAlignmentCenter,
+      NULL
+    );
+  }
+}
+
+static void draw_weather(GContext *ctx, GRect bounds, bool is_analog) {
+  if (s_tapped && is_analog) return;
+
+  PersistData *persist_data = data_get_persist_data();
+
+  // Weather icon
+  GRect icon_r;
+  if (is_analog) {
+    icon_r = GRect(scl_x(240), scl_y(450), ICON_SIZE, ICON_SIZE);
+  } else {
+    icon_r = GRect(scl_x(410), scl_y(290), ICON_SIZE, ICON_SIZE);
+  }
+  graphics_draw_bitmap_in_rect(ctx, s_weather_bitmap, icon_r);
+
+  // Temperature
+  static char temp_buff[8];
+  if (persist_data->current_code == DATA_EMPTY) {
+    snprintf(temp_buff, sizeof(temp_buff), " ");
+  } else if (persist_data->current_code == DATA_ERROR) {
+    snprintf(temp_buff, sizeof(temp_buff), "ERR");
+  } else {
+    snprintf(temp_buff, sizeof(temp_buff), "%d", util_convert_temp(persist_data->current_temp));
+  }
+
+  GRect text_r;
+  if (is_analog) {
+    text_r = GRect(scl_x(355), scl_y(450), 30, 100);
+  } else {
+    text_r = GRect(scl_x(525), scl_y(290), 30, 100);
+  }
+  graphics_context_set_text_color(ctx, GColorLightGray);
+  graphics_draw_text(
+    ctx,
+    temp_buff,
+    scl_get_font(SFI_Weather),
+    text_r,
+    GTextOverflowModeWordWrap,
+    GTextAlignmentLeft,
+    NULL
+  );
+}
+
+static void draw_center_post_and_bt_indicator(GContext *ctx, GPoint center) {
   // Circle shows BT connection status
   if (s_connected) {
     graphics_context_set_fill_color(ctx, GColorLightGray);
@@ -222,12 +262,12 @@ static void draw_sunrise_and_sunset_ring(GContext *ctx, GRect bounds, GPoint cen
   s_rise_ang = (s_rise_ang - (2 * (TRIG_MAX_ANGLE / 4))) % TRIG_MAX_ANGLE;
   s_set_ang = (s_set_ang - (2 * (TRIG_MAX_ANGLE / 4))) % TRIG_MAX_ANGLE;
 
-  const bool data_stale = !app_state->data_updated;
+  const bool data_is_stale = !app_state->data_updated;
 
   // Day and night arc sections
-  graphics_context_set_fill_color(ctx, data_stale ? GColorDarkGray : data_get_theme_day_color());
+  graphics_context_set_fill_color(ctx, data_is_stale ? GColorDarkGray : data_get_theme_day_color());
   graphics_fill_radial(ctx, arc_r, GOvalScaleModeFitCircle, HOUR_DOT_RING_W, s_rise_ang, s_set_ang);
-  graphics_context_set_fill_color(ctx, data_stale ? GColorDarkGray : data_get_theme_night_color());
+  graphics_context_set_fill_color(ctx, data_is_stale ? GColorDarkGray : data_get_theme_night_color());
   if (s_rise_ang < s_set_ang) {
     s_rise_ang += TRIG_MAX_ANGLE;
   }
@@ -235,7 +275,7 @@ static void draw_sunrise_and_sunset_ring(GContext *ctx, GRect bounds, GPoint cen
 
   // Dawn notch on each border between sunrise and sunset
   const int notch_ang = TRIG_MAX_ANGLE / 256;
-  graphics_context_set_fill_color(ctx, data_stale ? GColorDarkGray : GColorChromeYellow);
+  graphics_context_set_fill_color(ctx, data_is_stale ? GColorDarkGray : GColorChromeYellow);
   graphics_fill_radial(
     ctx,
     arc_r,
@@ -336,7 +376,7 @@ static void draw_arc_complication(GContext *ctx, GRect bounds, GPoint center, in
   const GRect arc_r = grect_inset(bounds, GEdgeInsets((COMPLICATION_W / 2) + 3));
   const int inner_w = COMPLICATION_W - (OUTER_RING_W + 3);
   const int sep_ang = 75;
-  const GRect blk_arc_r = grect_inset(bounds, GEdgeInsets(2 * OUTER_RING_W));
+  const GRect blk_arc_r = grect_inset(bounds, GEdgeInsets(2 * OUTER_RING_W + 1));
   const int fc_item_l = (slot_l_deg * TRIG_MAX_ANGLE) / (360 * NUM_FORECAST_ITEMS);
 
   if (strcmp(type, COMP_NONE) == 0) {
@@ -514,9 +554,9 @@ static void draw_arc_complication(GContext *ctx, GRect bounds, GPoint center, in
     // Fill ends with cool/hot colors
     graphics_context_set_stroke_width(ctx, inner_w);
     graphics_context_set_stroke_color(ctx, COLOR_HIGH_TEMP);
-    graphics_draw_arc(ctx, arc_r, GOvalScaleModeFitCircle, start_ang, end_ang);
+    graphics_draw_arc(ctx, arc_r, GOvalScaleModeFitCircle, end_ang - 100, end_ang);
     graphics_context_set_stroke_color(ctx, COLOR_LOW_TEMP);
-    graphics_draw_arc(ctx, arc_r, GOvalScaleModeFitCircle, start_ang, start_ang + 1000);
+    graphics_draw_arc(ctx, arc_r, GOvalScaleModeFitCircle, start_ang, start_ang + 100);
 
     for (int i = 0; i < item_count; i++) {
       const int item_ang = start_ang + (i * item_s);
@@ -610,12 +650,13 @@ static void draw_arc_complication(GContext *ctx, GRect bounds, GPoint center, in
     draw_empty_gauge(ctx, arc_r, start_ang, end_ang, inner_w);
 
     // TODO: DRY this
+    // Fill ends - offsets for cleaner drawing
     graphics_context_set_antialiased(ctx, false);
     graphics_context_set_stroke_width(ctx, inner_w);
     graphics_context_set_stroke_color(ctx, COLOR_COMPLICATION);
-    graphics_draw_arc(ctx, arc_r, GOvalScaleModeFitCircle, start_ang, end_ang);
+    graphics_draw_arc(ctx, arc_r, GOvalScaleModeFitCircle, start_ang - 50, end_ang + 50);
 
-    // Arcs in 7ths, full moon in the middle. Shame there is only two shades of grey
+    // Arcs in 7ths, full moon in the middle. Shame there are only two shades of grey
     const int fc_item_l = (end_ang - start_ang) / 7;
     graphics_context_set_fill_color(ctx, GColorBlack);
     graphics_fill_radial(
@@ -736,6 +777,8 @@ static void draw_arc_complication(GContext *ctx, GRect bounds, GPoint center, in
 }
 
 static void canvas_update_proc(Layer *layer, GContext *ctx) {
+  PersistData *persist_data = data_get_persist_data();
+
   GRect bounds = layer_get_bounds(layer);
   const GPoint center = GPoint(bounds.size.w / 2, bounds.size.h / 2);
 
@@ -751,11 +794,17 @@ static void canvas_update_proc(Layer *layer, GContext *ctx) {
   // Adjust angle so noon is at the top, not middnight
   s_day_prog_ang = (s_day_prog_ang - (2 * (TRIG_MAX_ANGLE / 4))) % TRIG_MAX_ANGLE;
 
+  const bool is_analog = strcmp(persist_data->time_style, TIME_STYLE_ANALOG) == 0;
+
   draw_sunrise_and_sunset_ring(ctx, bounds, center);
   draw_decorations(ctx, bounds, center);
-  draw_weather(ctx, bounds);
-  draw_center_post(ctx, center);
-  draw_date_and_time_display(ctx, bounds, t, center);
+  draw_weather(ctx, bounds, is_analog);
+  draw_date(ctx, bounds, t, is_analog);
+  draw_time(ctx, t, center, is_analog);
+  if (is_analog) {
+    draw_center_post_and_bt_indicator(ctx, center);
+  } else {
+  }
 
   // Complications!
   for (int i = 0; i < data_get_complication_count(); i++) {

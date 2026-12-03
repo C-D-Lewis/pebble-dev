@@ -4,8 +4,8 @@ Purpose-built Pebble Round 2 watchface showing concise time, date, weather, with
 
 Features include:
 
-- 24H time dial.
-- Bluetooh connection indicator (middle post).
+- 24H time dial or digital text time.
+- Bluetooh connection indicator (middle post in analog or time color in digital).
 - Clear date display.
 - Current weather conditions and temperature.
 - Choice of color theme for sunrise/sunset dial (when data is not stale).

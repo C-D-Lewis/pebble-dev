@@ -37,6 +37,11 @@
           "file": "fonts/BebasNeue-Regular.ttf"
         },
         {
+          "type": "font",
+          "name": "BEBAS_NEUE_50",
+          "file": "fonts/BebasNeue-Regular.ttf"
+        },
+        {
           "type": "bitmap",
           "name": "ICON_BLANK",
           "file": "images/icon-blank.png"
@@ -119,6 +124,7 @@
       "CONFIG_SLOT_5",
       "CONFIG_SLOT_6",
       "CONFIG_STEP_GOAL",
+      "CONFIG_TIME_STYLE",
       "DATA_ERROR"
     ],
     "enableMultiJS": true,
@@ -134,6 +140,24 @@
     "capabilities": [
       "configurable",
       "health"
+    ],
+    "usesPermissions": [
+      {
+        "name": "Location",
+        "reason": "To show the weather where you are",
+        "required": true
+      },
+      {
+        "name": "Internet",
+        "parameters": { "domains": ["api.open-meteo.com"] },
+        "reason": "To get the weather forecast data",
+        "required": true
+      },
+      {
+        "name": "Health",
+        "reason": "To show the step count vs goal",
+        "required": true
+      }
     ]
   },
   "name": "instruments",

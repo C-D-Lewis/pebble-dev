@@ -133,6 +133,14 @@ static void inbox_received_handler(DictionaryIterator *iter, void *context) {
       packet_get_string(iter, MESSAGE_KEY_CONFIG_STEP_GOAL)
     );
   }
+  if (packet_contains_key(iter, MESSAGE_KEY_CONFIG_TIME_STYLE)) {
+    snprintf(
+      persist_data->time_style,
+      sizeof(persist_data->time_style),
+      "%s",
+      packet_get_string(iter, MESSAGE_KEY_CONFIG_TIME_STYLE)
+    );
+  }
 
   // Other data
   if (packet_contains_key(iter, MESSAGE_KEY_PHONE_BATTERY)) {

@@ -52,6 +52,8 @@
 #define STEP_GOAL_5000 "5000"
 #define STEP_GOAL_7500 "7500"
 #define STEP_GOAL_10000 "10000"
+#define TIME_STYLE_ANALOG "ANALOG"
+#define TIME_STYLE_DIGITAL "DIGITAL"
 
 // Colors
 #define COLOR_BATTERY GColorIslamicGreen

@@ -80,6 +80,16 @@ const config = [
       { type: 'heading', defaultValue: 'Options' },
       {
         type: 'select',
+        messageKey: 'CONFIG_TIME_STYLE',
+        defaultValue: 'ANALOG',
+        label: 'Time display style',
+        options: [
+          { label: 'Analog', value: 'ANALOG' },
+          { label: 'Digital', value: 'DIGITAL' },
+        ],
+      },
+      {
+        type: 'select',
         messageKey: 'CONFIG_THEME',
         defaultValue: 'BLUE',
         label: 'Color Theme',
