@@ -159,7 +159,25 @@ static void draw_time(GContext *ctx, struct tm *t, GPoint center, bool is_analog
     hand_inner_l,
     center
   );
-  graphics_draw_line(ctx, day_hand_start, day_hand_end); 
+  graphics_draw_line(ctx, day_hand_start, day_hand_end);
+
+  if (is_analog) {
+    // Circle shows BT connection status
+    if (s_connected) {
+      graphics_context_set_fill_color(ctx, GColorLightGray);
+      graphics_fill_circle(ctx, center, 2 * CENTER_POST_W);
+    } else {
+      graphics_context_set_stroke_color(ctx, GColorLightGray);
+      graphics_context_set_stroke_width(ctx, 1);
+      graphics_draw_circle(ctx, center, 2 * CENTER_POST_W);
+    }
+
+    // Center post
+    graphics_context_set_fill_color(ctx, GColorDarkGray);
+    graphics_fill_circle(ctx, center, CENTER_POST_W + 2);
+    graphics_context_set_fill_color(ctx, GColorWhite);
+    graphics_fill_circle(ctx, center, CENTER_POST_W);
+  }
 
   // Show time over center post if analog
   static char time_buff[8];
@@ -228,24 +246,6 @@ static void draw_weather(GContext *ctx, GRect bounds, bool is_analog) {
     GTextAlignmentLeft,
     NULL
   );
-}
-
-static void draw_center_post_and_bt_indicator(GContext *ctx, GPoint center) {
-  // Circle shows BT connection status
-  if (s_connected) {
-    graphics_context_set_fill_color(ctx, GColorLightGray);
-    graphics_fill_circle(ctx, center, 2 * CENTER_POST_W);
-  } else {
-    graphics_context_set_stroke_color(ctx, GColorLightGray);
-    graphics_context_set_stroke_width(ctx, 1);
-    graphics_draw_circle(ctx, center, 2 * CENTER_POST_W);
-  }
-
-  // Center post
-  graphics_context_set_fill_color(ctx, GColorDarkGray);
-  graphics_fill_circle(ctx, center, CENTER_POST_W + 2);
-  graphics_context_set_fill_color(ctx, GColorWhite);
-  graphics_fill_circle(ctx, center, CENTER_POST_W);
 }
 
 static void draw_sunrise_and_sunset_ring(GContext *ctx, GRect bounds, GPoint center) {
@@ -801,10 +801,6 @@ static void canvas_update_proc(Layer *layer, GContext *ctx) {
   draw_weather(ctx, bounds, is_analog);
   draw_date(ctx, bounds, t, is_analog);
   draw_time(ctx, t, center, is_analog);
-  if (is_analog) {
-    draw_center_post_and_bt_indicator(ctx, center);
-  } else {
-  }
 
   // Complications!
   for (int i = 0; i < data_get_complication_count(); i++) {

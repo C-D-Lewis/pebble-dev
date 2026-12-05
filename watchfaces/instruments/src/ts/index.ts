@@ -9,6 +9,7 @@ import {
 
 /** Disable before release! */
 const TEST_MODE = false;
+
 /** Test position */
 const TEST_POSITION = { coords: { latitude: 51.74, longitude: 0.48 } };
 /** Sample precipitation data */
