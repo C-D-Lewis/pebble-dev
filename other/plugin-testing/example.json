@@ -1,0 +1,970 @@
+[
+  {
+    "uuid": "00000000-0000-0000-0001-000000000001",
+    "name": "Phone",
+    "sources": [
+      {
+        "category": "phone",
+        "items": [
+          "phone_state"
+        ],
+        "properties": {
+          "battery_level": [
+            "numericValue",
+            "shortText"
+          ],
+          "cell": [
+            "shortText"
+          ],
+          "wifi": [
+            "boolean",
+            "shortText"
+          ],
+          "mobile_data": [
+            "boolean",
+            "shortText"
+          ]
+        },
+        "suggestedRefreshIntervalSec": 60
+      }
+    ],
+    "actions": []
+  },
+  {
+    "uuid": "00000000-0000-0000-0001-000000000004",
+    "name": "Calendar",
+    "sources": [
+      {
+        "category": "calendar",
+        "items": [
+          "event"
+        ],
+        "properties": {
+          "name": [
+            "shortText",
+            "longText"
+          ],
+          "location": [
+            "shortText",
+            "longText"
+          ],
+          "description": [
+            "longText"
+          ],
+          "starts_at": [
+            "shortText",
+            "longText",
+            "timestamp"
+          ],
+          "ends_at": [
+            "shortText",
+            "timestamp"
+          ],
+          "all_day": [
+            "boolean"
+          ],
+          "calendar": [
+            "shortText"
+          ]
+        },
+        "supportsMultiple": true,
+        "callerPermissions": [
+          {
+            "name": "Calendar"
+          }
+        ]
+      }
+    ],
+    "actions": []
+  },
+  {
+    "uuid": "00000000-0000-0000-0001-000000000006",
+    "name": "Watch Settings",
+    "sources": [
+      {
+        "category": "watch",
+        "items": [
+          "switch_setting"
+        ],
+        "properties": {
+          "name": [
+            "shortText"
+          ],
+          "value": [
+            "boolean"
+          ]
+        },
+        "supportsMultiple": true,
+        "callerPermissions": [
+          {
+            "name": "ReadWatchSettings"
+          }
+        ]
+      },
+      {
+        "category": "watch",
+        "items": [
+          "number_setting"
+        ],
+        "properties": {
+          "name": [
+            "shortText"
+          ],
+          "value": [
+            "numericValue"
+          ]
+        },
+        "supportsMultiple": true,
+        "callerPermissions": [
+          {
+            "name": "ReadWatchSettings"
+          }
+        ]
+      },
+      {
+        "category": "watch",
+        "items": [
+          "text_setting"
+        ],
+        "properties": {
+          "name": [
+            "shortText"
+          ],
+          "value": [
+            "shortText"
+          ]
+        },
+        "supportsMultiple": true,
+        "callerPermissions": [
+          {
+            "name": "ReadWatchSettings"
+          }
+        ]
+      },
+      {
+        "category": "watch",
+        "items": [
+          "app_setting"
+        ],
+        "properties": {
+          "name": [
+            "shortText"
+          ],
+          "value": [
+            "longText"
+          ]
+        },
+        "supportsMultiple": true,
+        "callerPermissions": [
+          {
+            "name": "ReadWatchSettings"
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "name": "set_on",
+        "description": "Turn a setting that is a switch on or off.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "instanceId": {
+              "type": "string",
+              "description": "Id from watch/switch_setting."
+            },
+            "on": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "instanceId",
+            "on"
+          ]
+        },
+        "targets": [
+          "watch/switch_setting/value"
+        ],
+        "callerPermissions": [
+          {
+            "name": "WriteWatchSettings"
+          }
+        ]
+      },
+      {
+        "name": "set_value",
+        "description": "Set a setting to a value: `on`/`off` for a switch, one of the choices by the name it is shown under, a number, a time range like `22:00-07:00`, or the uuid of the app a quick-launch button should open — empty to leave the button unassigned.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "instanceId": {
+              "type": "string",
+              "description": "Id from any watch source."
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "instanceId",
+            "value"
+          ]
+        },
+        "targets": [
+          "watch/switch_setting/value",
+          "watch/number_setting/value",
+          "watch/text_setting/value",
+          "watch/app_setting/value"
+        ],
+        "callerPermissions": [
+          {
+            "name": "WriteWatchSettings"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "uuid": "00000000-0000-0000-0001-000000000007",
+    "name": "Watch State",
+    "sources": [
+      {
+        "category": "watch",
+        "items": [
+          "app"
+        ],
+        "properties": {
+          "name": [
+            "shortText"
+          ],
+          "type": [
+            "shortText"
+          ]
+        },
+        "supportsMultiple": true,
+        "callerPermissions": [
+          {
+            "name": "ReadApps"
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "name": "launch_app",
+        "description": "Open an app or watchface on the watch, by its uuid. It has to be in the user's locker, or be a system shortcut (e.g. Timeline Future, Quiet Time).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "uuid": {
+              "type": "string"
+            },
+            "instanceId": {
+              "type": "string",
+              "description": "Id from watch/app, the same uuid."
+            }
+          },
+          "required": []
+        },
+        "targets": [
+          "watch/app"
+        ],
+        "callerPermissions": [
+          {
+            "name": "LaunchApps"
+          }
+        ]
+      },
+      {
+        "name": "launch_previous_app",
+        "description": "Go back to the app or watchface that was running before the current one.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": []
+        },
+        "callerPermissions": [
+          {
+            "name": "LaunchApps"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "uuid": "00000000-0000-0000-0001-000000000008",
+    "name": "Find My Phone",
+    "sources": [
+      {
+        "category": "phone",
+        "items": [
+          "find_my_phone"
+        ],
+        "properties": {
+          "ringing": [
+            "boolean"
+          ]
+        },
+        "callerPermissions": [
+          {
+            "name": "FindMyPhone"
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "name": "ring",
+        "description": "Ring the phone to help find it. Rings for up to 60 seconds, or until stopped.",
+        "callerPermissions": [
+          {
+            "name": "FindMyPhone"
+          }
+        ]
+      },
+      {
+        "name": "stop",
+        "description": "Stop the phone ringing.",
+        "callerPermissions": [
+          {
+            "name": "FindMyPhone"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "uuid": "00000000-0000-0000-0001-000000000003",
+    "name": "Music",
+    "sources": [
+      {
+        "category": "music",
+        "items": [
+          "track"
+        ],
+        "properties": {
+          "title": [
+            "shortText",
+            "longText"
+          ],
+          "artist": [
+            "shortText",
+            "longText"
+          ],
+          "album": [
+            "shortText",
+            "longText"
+          ],
+          "playing": [
+            "boolean",
+            "shortText"
+          ],
+          "artwork": [
+            "image"
+          ]
+        },
+        "callerPermissions": [
+          {
+            "name": "ReadMusic"
+          }
+        ],
+        "suggestedRefreshIntervalSec": 5
+      }
+    ],
+    "actions": [
+      {
+        "name": "set_playing",
+        "description": "Resume or pause playback.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "on": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "on"
+          ]
+        },
+        "targets": [
+          "music/track/playing"
+        ],
+        "callerPermissions": [
+          {
+            "name": "ControlMusic"
+          }
+        ]
+      },
+      {
+        "name": "next_track",
+        "description": "Skip to the next track.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": []
+        },
+        "targets": [
+          "music/track"
+        ],
+        "callerPermissions": [
+          {
+            "name": "ControlMusic"
+          }
+        ]
+      },
+      {
+        "name": "previous_track",
+        "description": "Go back to the previous track.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": []
+        },
+        "targets": [
+          "music/track"
+        ],
+        "callerPermissions": [
+          {
+            "name": "ControlMusic"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "uuid": "00000000-0000-0000-0001-000000000005",
+    "name": "Notifications",
+    "sources": [
+      {
+        "category": "notifications",
+        "items": [
+          "notification"
+        ],
+        "properties": {
+          "name": [
+            "shortText",
+            "longText"
+          ],
+          "body": [
+            "shortText",
+            "longText"
+          ],
+          "app": [
+            "shortText"
+          ],
+          "package": [
+            "longText"
+          ],
+          "app_icon": [
+            "image"
+          ]
+        },
+        "supportsMultiple": true,
+        "callerPermissions": [
+          {
+            "name": "Notifications"
+          }
+        ],
+        "suggestedRefreshIntervalSec": 30
+      }
+    ],
+    "actions": []
+  },
+  {
+    "uuid": "00000000-0000-0000-0002-000000000001",
+    "name": "Timers & Alarms (Index)",
+    "sources": [],
+    "actions": [
+      {
+        "name": "set_alarm",
+        "description": "Set an alarm for a specific clock time like 8am or 16:30.",
+        "parameters": {
+          "properties": {
+            "time_hours": {
+              "type": "number",
+              "description": "The hour component of the alarm time (24 hour time)"
+            },
+            "time_minutes": {
+              "type": "number",
+              "description": "The minute component of the alarm time (0-59)"
+            },
+            "label": {
+              "type": "string",
+              "description": "An optional label or title for the alarm"
+            }
+          },
+          "required": [
+            "time_hours",
+            "time_minutes"
+          ],
+          "type": "object"
+        },
+        "callerPermissions": [
+          {
+            "name": "SetIndexAlarms"
+          }
+        ]
+      },
+      {
+        "name": "set_timer",
+        "description": "Set a timer for the specified duration or end time",
+        "parameters": {
+          "properties": {
+            "time_human": {
+              "type": "string",
+              "description": "The duration or target end time to set the timer for in human readable format e.g. '1 hour and 30 minutes', '45 minutes', 'for 1:50pm', 'at 13:30'"
+            }
+          },
+          "required": [
+            "time_human"
+          ],
+          "type": "object"
+        },
+        "callerPermissions": [
+          {
+            "name": "SetIndexAlarms"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "uuid": "00000000-0000-0000-0002-000000000002",
+    "name": "Beeper (Index)",
+    "sources": [],
+    "actions": [
+      {
+        "name": "send_instant_message",
+        "description": "Sends an instant message to a specified contact. Use when the user asks you to e.g. 'text', 'message', or 'send a message to' someone.",
+        "parameters": {
+          "properties": {
+            "contact_name": {
+              "type": "string",
+              "description": "The name of the contact to send the instant message to."
+            },
+            "text": {
+              "type": "string",
+              "description": "The instant message contents to be sent."
+            }
+          },
+          "required": [
+            "contact_name",
+            "text"
+          ],
+          "type": "object"
+        },
+        "callerPermissions": [
+          {
+            "name": "SendMessagesBeeper"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "uuid": "00000000-0000-0000-0002-000000000003",
+    "name": "Notes (Index)",
+    "sources": [],
+    "actions": [
+      {
+        "name": "create_note",
+        "description": "Save a note, idea, or thought for later. Use when the user wants to jot down or note something, or remember a fact or piece of information. Not for 'remember to do something' requests - those are reminders.",
+        "parameters": {
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "The text of the note, usually a direct quote from the user"
+            },
+            "destination": {
+              "type": "string",
+              "description": "Only when the user explicitly names the app to put the note in (e.g. 'on TickTick'), that app's name exactly as listed in the context. Omit to use the user's default."
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "type": "object"
+        },
+        "callerPermissions": [
+          {
+            "name": "WriteIndexNotes"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "uuid": "00000000-0000-0000-0002-000000000004",
+    "name": "Reminders (Index)",
+    "sources": [],
+    "actions": [
+      {
+        "name": "create_reminder",
+        "description": "Set a reminder optionally for a future time. Use when the user requests a reminder, asks to remember to do something ('remind me to...', 'remember to...'), or wants to be reminded at a specific time or date.",
+        "parameters": {
+          "properties": {
+            "date_time_human": {
+              "type": "string",
+              "description": "If provided by the user, the date and/or time to remind the user in human readable format. Must be in English — translate it if the user spoke another language. e.g. 'tomorrow at 13:00', 'next Monday at 9am', 'on July 5th at 14:30', 'at 3pm'"
+            },
+            "duration_human": {
+              "type": "string",
+              "description": "If provided by the user, the duration from now to remind the user in human readable format. Must be in English — translate it if the user spoke another language. e.g. 'in 2 hours', 'in 30 minutes', 'in 1 day and 3 hours'"
+            },
+            "notification_hours_before": {
+              "type": "number",
+              "description": "If the user requests to be reminded before the reminder time, set the number of hours here, for example 'before Monday' would be 24 hours notice, but 'before 3pm' would be 1 hour notice."
+            },
+            "message": {
+              "type": "string",
+              "description": "The message to remind the user e.g. 'Buy more milk'"
+            },
+            "destination": {
+              "type": "string",
+              "description": "Only when the user explicitly names the app to put the reminder in (e.g. 'on TickTick'), that app's name exactly as listed in the context. Omit to use the user's default."
+            }
+          },
+          "required": [
+            "message"
+          ],
+          "type": "object"
+        },
+        "callerPermissions": [
+          {
+            "name": "WriteIndexReminders"
+          }
+        ]
+      },
+      {
+        "name": "create_location_reminder",
+        "description": "Set a reminder for when the user is at a place instead of at a time: one of their saved places (notifies on arrival) or their computer.",
+        "parameters": {
+          "properties": {
+            "place": {
+              "type": "string",
+              "description": "Exactly one of the saved place names, or 'computer' for the user's computer."
+            },
+            "message": {
+              "type": "string",
+              "description": "The message to remind the user e.g. 'Buy more milk'"
+            }
+          },
+          "required": [
+            "place",
+            "message"
+          ],
+          "type": "object"
+        },
+        "callerPermissions": [
+          {
+            "name": "WriteIndexReminders"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "uuid": "00000000-0000-0000-0002-000000000005",
+    "name": "Lists (Index)",
+    "sources": [],
+    "actions": [
+      {
+        "name": "create_list_item",
+        "description": "Add an item to a shopping list, grocery list, or to-do list. Only use when the user names a list or asks to add or buy something, not for a bare item name like 'tortilla chips'.",
+        "parameters": {
+          "properties": {
+            "list_name": {
+              "type": "string",
+              "description": "The name of the list to add the item to e.g. 'shopping', 'todo'. Use a short search term keyword, e.g. 'shopping' instead of 'my shopping list' to improve matching with existing lists."
+            },
+            "message": {
+              "type": "string",
+              "description": "The text of the list item to add"
+            },
+            "reminder_date_time_human": {
+              "type": "string",
+              "description": "If provided by the user, the date and/or time to remind the user of the list item in human readable format. Must be in English — translate it if the user spoke another language. e.g. 'tomorrow at 13:00'"
+            },
+            "destination": {
+              "type": "string",
+              "description": "Only when the user explicitly names the app to put the list item in (e.g. 'on TickTick'), that app's name exactly as listed in the context. Omit to use the user's default."
+            }
+          },
+          "required": [
+            "list_name",
+            "message"
+          ],
+          "type": "object"
+        },
+        "callerPermissions": [
+          {
+            "name": "WriteIndexReminders"
+          }
+        ]
+      },
+      {
+        "name": "create_list",
+        "description": "Create a new, empty list. ONLY use this when the user's message contains the exact phrase 'Create a new list', e.g. 'Create a new list travel' or 'Create a new list called travel'. Never use it for any other phrasing, and never use it to add items to a list.",
+        "parameters": {
+          "properties": {
+            "list_name": {
+              "type": "string",
+              "description": "The name of the new list, e.g. 'travel' for 'Create a new list called travel'"
+            }
+          },
+          "required": [
+            "list_name"
+          ],
+          "type": "object"
+        },
+        "callerPermissions": [
+          {
+            "name": "WriteIndexReminders"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "uuid": "00000000-0000-0000-0001-000000000002",
+    "name": "Weather",
+    "sources": [
+      {
+        "category": "weather",
+        "items": [
+          "location"
+        ],
+        "properties": {
+          "name": [
+            "shortText"
+          ],
+          "temperature": [
+            "shortText",
+            "longText",
+            "numericValue"
+          ],
+          "feels_like": [
+            "shortText",
+            "longText",
+            "numericValue"
+          ],
+          "high": [
+            "shortText",
+            "longText",
+            "numericValue"
+          ],
+          "low": [
+            "shortText",
+            "longText",
+            "numericValue"
+          ],
+          "condition": [
+            "shortText",
+            "longText",
+            "icon",
+            "image"
+          ],
+          "condition_code": [
+            "longText"
+          ],
+          "uv_index": [
+            "numericValue",
+            "shortText"
+          ],
+          "precipitation": [
+            "numericValue",
+            "shortText"
+          ],
+          "hourly_temperature": [
+            "series.numericValue",
+            "series.shortText"
+          ],
+          "hourly_condition": [
+            "series.shortText",
+            "series.icon",
+            "series.image"
+          ],
+          "hourly_condition_code": [
+            "series.longText"
+          ],
+          "hourly_precipitation": [
+            "series.numericValue",
+            "series.shortText"
+          ],
+          "hourly_precipitation_amount": [
+            "series.numericValue",
+            "series.shortText"
+          ],
+          "daily_high": [
+            "series.numericValue",
+            "series.shortText"
+          ],
+          "daily_low": [
+            "series.numericValue",
+            "series.shortText"
+          ],
+          "daily_condition": [
+            "series.shortText",
+            "series.icon",
+            "series.image"
+          ],
+          "daily_condition_code": [
+            "series.longText"
+          ],
+          "daily_precipitation": [
+            "series.numericValue",
+            "series.shortText"
+          ],
+          "daily_sunrise": [
+            "series.timestamp"
+          ],
+          "daily_sunset": [
+            "series.timestamp"
+          ],
+          "wind_speed": [
+            "numericValue",
+            "shortText"
+          ],
+          "wind_direction": [
+            "numericValue"
+          ],
+          "humidity": [
+            "numericValue",
+            "shortText"
+          ],
+          "utc_offset": [
+            "numericValue"
+          ],
+          "sunrise": [
+            "timestamp"
+          ],
+          "sunset": [
+            "timestamp"
+          ]
+        },
+        "supportsMultiple": true,
+        "callerPermissions": [
+          {
+            "name": "Location"
+          }
+        ],
+        "suggestedRefreshIntervalSec": 900
+      }
+    ],
+    "actions": []
+  },
+  {
+    "uuid": "00000000-0000-0000-0001-000000000009",
+    "name": "Preferences",
+    "sources": [
+      {
+        "category": "preferences",
+        "items": [
+          "units"
+        ],
+        "properties": {
+          "locale": [
+            "shortText"
+          ],
+          "temperature": [
+            "shortText"
+          ],
+          "distance": [
+            "shortText"
+          ],
+          "wind_speed": [
+            "shortText"
+          ],
+          "pressure": [
+            "shortText"
+          ],
+          "precipitation": [
+            "shortText"
+          ],
+          "clock": [
+            "shortText"
+          ]
+        }
+      },
+      {
+        "category": "preferences",
+        "items": [
+          "complications"
+        ],
+        "properties": {
+          "category": [
+            "shortText"
+          ],
+          "item": [
+            "shortText"
+          ],
+          "index": [
+            "numericValue"
+          ],
+          "property": [
+            "shortText"
+          ]
+        },
+        "supportsMultiple": true
+      },
+      {
+        "category": "preferences",
+        "items": [
+          "weather_location"
+        ],
+        "properties": {
+          "name": [
+            "shortText"
+          ],
+          "latitude": [
+            "numericValue"
+          ],
+          "longitude": [
+            "numericValue"
+          ],
+          "current": [
+            "boolean"
+          ]
+        },
+        "supportsMultiple": true,
+        "callerPermissions": [
+          {
+            "name": "Location"
+          }
+        ]
+      }
+    ],
+    "actions": []
+  },
+  {
+    "uuid": "d008a08a-6e34-4cc4-98dc-bae02ce5e087",
+    "name": "Muninn",
+    "sources": [
+      {
+        "category": "muninn",
+        "items": [
+          "stats"
+        ],
+        "properties": {
+          "daysRemaining": [
+            "numericValue"
+          ],
+          "batteryLife": [
+            "numericValue"
+          ],
+          "dischargeRate": [
+            "numericValue"
+          ],
+          "lastWeekRate": [
+            "numericValue"
+          ],
+          "updatedAt": [
+            "numericValue"
+          ]
+        },
+        "suggestedRefreshIntervalSec": 60
+      }
+    ],
+    "actions": []
+  }
+]
