@@ -26,6 +26,16 @@
     ],
     "resources": {
       "media": []
-    }
+    },
+    "usesPermissions": [
+      {
+        "name": "Notifications",
+        "reason": "Testing"
+      },
+      {
+        "name": "FindMyPhone",
+        "reason": "Testing"
+      }
+    ]
   }
 }
