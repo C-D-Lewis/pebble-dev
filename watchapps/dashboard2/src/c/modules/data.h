@@ -16,5 +16,5 @@ bool data_is_toggle_active(int index);
 char data_get_toggle_state(int index);
 
 #ifdef USE_TEST_DATA
-void data_test_data_handler();
+void data_use_test_data();
 #endif

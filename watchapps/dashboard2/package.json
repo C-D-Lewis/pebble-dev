@@ -8,9 +8,15 @@
     "pebble-packet": "^1.6.0",
     "pebble-scalable": "^2.3.0"
   },
-  "keywords": [
-    "pebble-app"
-  ],
+  "devDependencies": {
+    "pkts": "^0.3.0-beta.1",
+    "tsc": "^2.0.4",
+    "typescript": "^5.9.3"
+  },
+  "scripts": {
+    "build": "pkts build"
+  },
+  "keywords": ["pebble-app"],
   "pebble": {
     "sdkVersion": "3",
     "resources": {
@@ -80,7 +86,7 @@
     },
     "projectType": "native",
     "uuid": "7606dabf-67cf-466a-92a7-5e62598a1436",
-    "_messageKeysNote": "Do not change order without updating Android Constants.kt!",
+    "_messageKeysNote": "DO NOT change order without updating Android Constants.kt!",
     "messageKeys": [
       "COMPAT_PROTOCOL_VERSION",
       "TOGGLE_TYPE",
@@ -91,7 +97,8 @@
       "SYNC_FREE_SPACE",
       "SYNC_FREE_SPACE_PERC",
       "SYNC_NEXT_ALARM",
-      "SYNC_IS_CHARGING"
+      "SYNC_IS_CHARGING",
+      "SYNC_CELL_STATE"
     ],
     "enableMultiJS": true,
     "displayName": "Dashboard 2",

@@ -8,7 +8,7 @@
 // - Add APK in S3 and update README.md URL version
 
 ////////////////////////////////////////// TESTING AREA ////////////////////////////////////////////
-// #define USE_TEST_DATA true
+#define USE_TEST_DATA true
 // #define TEST_EXPAND_TRAY true
 
 ///////////////////////////////////////////// Behavior /////////////////////////////////////////////
@@ -54,10 +54,11 @@ typedef struct {
   char free_space_perc[4]; // '100'
   char next_alarm[16];     // 'Wed 08:00'
   bool is_charging;
-
+  char cell_state[16];     // '4G' 
 } AppState;
 
 // Toggle states, compared with strings so can't be enum
+#define TOGGLE_STATE_UNKNOWN '?'
 #define TOGGLE_STATE_OFF '0'
 #define TOGGLE_STATE_ON '1'
 #define TOGGLE_STATE_RINGER_LOUD '2'

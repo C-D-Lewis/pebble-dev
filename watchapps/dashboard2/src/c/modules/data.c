@@ -3,7 +3,7 @@
 static AppState s_app_state;
 
 void data_init() {
-  // Init AppState emphemeral fields
+  // Init AppState emphemeral fields - behavioral only sinc we have a splash screen
   s_app_state.sync_state = SyncStateInitial;
 }
 
@@ -26,7 +26,7 @@ bool data_is_toggle_active(int index) {
 }
 
 #ifdef USE_TEST_DATA
-void data_test_data_handler() {
+void data_use_test_data() {
   s_app_state.sync_state = SyncStateSuccess;
   // Set higher than COMPAT_PROTOCOL_VERSION to simulate incompatability
   s_app_state.compat_protocol_version = COMPAT_PROTOCOL_VERSION;
@@ -63,7 +63,10 @@ void data_test_data_handler() {
     "Wed 08:00"
   );
   s_app_state.is_charging = true;
-
-  main_window_update();
+  snprintf(
+    s_app_state.cell_state,
+    sizeof(s_app_state.cell_state),
+    "4G"
+  );
 }
 #endif

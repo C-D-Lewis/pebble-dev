@@ -1,15 +1,17 @@
 #include "main_window.h"
 
+// Layout
 #define TRAY_HEIGHT scl_y_pp({.o = 500, .c = 750, .g = 750})
 #define TRAY_HINT_HEIGHT scl_y(100)
-
 #define ARROW_SIZE_W scl_pp({.o = 18, .e = 20, .g = 20})
 #define ARROW_SIZE_H scl_pp({.o = 9, .e = 10, .g = 10})
 #define ICON_SIZE_W scl_pp({.o = 28})
 #define ICON_SIZE_H scl_pp({.o = 28})
 #define CORNER_RADIUS 5
-
 #define APP_ICON_SIZE 50
+#define INFO_SCROLL_PAGES 2
+#define INFO_PAGE_SIZE scl_y(950)
+#define INFO_PAGE_TOTAL_H (INFO_SCROLL_PAGES * INFO_PAGE_SIZE)
 
 static Window *s_window;
 static Layer
@@ -17,7 +19,9 @@ static Layer
   *s_tray_layer,
   *s_info_layer;
 
-static int s_selection = 0;
+static int
+  s_selection = 0,
+  s_info_pos_y = 0;
 static bool
   s_is_animating = false,
   s_tray_visible = false;
@@ -100,6 +104,16 @@ static void splash_update_proc(Layer *layer, GContext *ctx) {
 static void tray_update_proc(Layer *layer, GContext *ctx) {
   AppState *app_state = data_get_app_state();
   GRect bounds = layer_get_bounds(layer);
+
+  // Show up arrow if scrolled info down
+  if (s_info_pos_y > 0) {
+    graphics_draw_bitmap_in_rect(
+      ctx,
+      bitmaps_get(RESOURCE_ID_ARROW_UP),
+      GRect((PS_DISP_W - ARROW_SIZE_W) / 2, scl_y(30), ARROW_SIZE_W, ARROW_SIZE_H)
+    );
+    return;
+  }
 
   // Background shape
   graphics_context_set_fill_color(ctx, PBL_IF_COLOR_ELSE(GColorDarkCandyAppleRed, GColorLightGray));
@@ -207,122 +221,86 @@ static void tray_update_proc(Layer *layer, GContext *ctx) {
   );
 }
 
-static void info_update_proc(Layer *layer, GContext *ctx) {
-  AppState *app_state = data_get_app_state();
-
-  const int icon_x = scl_x_pp({.o = -5, .c = 200, .e = 20, .g = 200});
+static void draw_info_row(GContext *ctx, const char *label, const char *value, int y, uint32_t img_res_id) {
   const int text_x = scl_x_pp({.o = 210, .c = 360, .e = 180, .g = 360});
-
-  // Device name
+  const int icon_x = scl_x_pp({.o = -5, .c = 200, .e = 20, .g = 200});
+  
   graphics_context_set_text_color(ctx, GColorWhite);
   graphics_draw_text(
     ctx,
-    "Device",
+    label,
     scl_get_font(SFI_Small),
-    GRect(text_x, scl_y_pp({.o = -10, .e = -20, .g = -20}), PS_DISP_W, 100),
+    GRect(text_x, y - scl_y_pp({.o = 45, .e = 55, .g = 55}), PS_DISP_W, 100),
     GTextOverflowModeTrailingEllipsis,
     GTextAlignmentLeft,
     NULL
   );
   graphics_draw_text(
     ctx,
-    app_state->device_name,
+    value,
     scl_get_font(SFI_Medium),
-    GRect(text_x, scl_y_pp({.o = 60, .e = 65, .g = 65}), PS_DISP_W, 100),
+    GRect(text_x, y + scl_y_pp({.o = 35, .e = 35, .g = 20}), PS_DISP_W, 100),
     GTextOverflowModeTrailingEllipsis,
     GTextAlignmentLeft,
     NULL
   );
+  
   graphics_context_set_compositing_mode(ctx, GCompOpSet);
   graphics_draw_bitmap_in_rect(
     ctx,
-    bitmaps_get(RESOURCE_ID_PHONE),
-    GRect(icon_x, scl_y(50), ICON_SIZE_W, ICON_SIZE_H)
+    bitmaps_get(img_res_id),
+    GRect(icon_x, y, ICON_SIZE_W, ICON_SIZE_H)
   );
+}
 
-  // Battery percentage
-  graphics_draw_text(
-    ctx,
-    app_state->is_charging ? "Battery (charging)" : "Battery",
-    scl_get_font(SFI_Small),
-    GRect(text_x, scl_y_pp({.o = 210, .e = 190, .g = 190}), PS_DISP_W, 100),
-    GTextOverflowModeTrailingEllipsis,
-    GTextAlignmentLeft,
-    NULL
-  );
+static void info_update_proc(Layer *layer, GContext *ctx) {
+  AppState *app_state = data_get_app_state();
+
+  int row_y = scl_y_pp({.o = 50, .e = 50, .g = 50});
+  draw_info_row(ctx, "Device", app_state->device_name, row_y, RESOURCE_ID_PHONE);
+
+  const int row_gap = scl_y_pp({.o = 230, .e = 210, .g = 190});
+  
   static char battery_str[16];
   snprintf(battery_str, sizeof(battery_str), "%s%% left", app_state->battery_perc);
-  graphics_draw_text(
+  draw_info_row(
     ctx,
+    app_state->is_charging ? "Battery (charging)" : "Battery",
     battery_str,
-    scl_get_font(SFI_Medium),
-    GRect(text_x, scl_y_pp({.o = 280, .e = 275, .g = 275}), PS_DISP_W, 100),
-    GTextOverflowModeTrailingEllipsis,
-    GTextAlignmentLeft,
-    NULL
-  );
-  graphics_draw_bitmap_in_rect(
-    ctx,
-    bitmaps_get(RESOURCE_ID_BATTERY),
-    GRect(icon_x, scl_y(260), ICON_SIZE_W, ICON_SIZE_H)
+    row_y + row_gap,
+    RESOURCE_ID_BATTERY
   );
 
-  // Free space (perc)
-  graphics_draw_text(
-    ctx,
-    "Free Storage",
-    scl_get_font(SFI_Small),
-    GRect(text_x, scl_y_pp({.o = 420, .e = 400, .g = 400}), PS_DISP_W, 100),
-    GTextOverflowModeTrailingEllipsis,
-    GTextAlignmentLeft,
-    NULL
-  );
   static char free_space_str[32];
   snprintf(
     free_space_str,
     sizeof(free_space_str),
-    "%s (%s%%)",
+    "%s / %s%%",
     app_state->free_space,
     app_state->free_space_perc
   );
-  graphics_draw_text(
+  draw_info_row(
     ctx,
+    "Free Storage",
     free_space_str,
-    scl_get_font(SFI_Medium),
-    GRect(text_x, scl_y_pp({.o = 490, .e = 485, .g = 485}), PS_DISP_W, 100),
-    GTextOverflowModeTrailingEllipsis,
-    GTextAlignmentLeft,
-    NULL
-  );
-  graphics_draw_bitmap_in_rect(
-    ctx,
-    bitmaps_get(RESOURCE_ID_DISK),
-    GRect(icon_x, scl_y(470), ICON_SIZE_W, ICON_SIZE_H)
+    row_y + (2 * row_gap),
+    RESOURCE_ID_DISK
   );
 
-  // Next alarm
-  graphics_draw_text(
+  draw_info_row(
     ctx,
     "Next Alarm",
-    scl_get_font(SFI_Small),
-    GRect(text_x, scl_y_pp({.o = 640, .e = 620, .g = 620}), PS_DISP_W, 100),
-    GTextOverflowModeTrailingEllipsis,
-    GTextAlignmentLeft,
-    NULL
-  );
-  graphics_draw_text(
-    ctx,
     app_state->next_alarm,
-    scl_get_font(SFI_Medium),
-    GRect(text_x, scl_y_pp({.o = 710, .e = 705, .g = 705}), PS_DISP_W, 100),
-    GTextOverflowModeTrailingEllipsis,
-    GTextAlignmentLeft,
-    NULL
+    row_y + (3 * row_gap),
+    RESOURCE_ID_ALARM
   );
-  graphics_draw_bitmap_in_rect(
+
+  draw_info_row(
     ctx,
-    bitmaps_get(RESOURCE_ID_ALARM),
-    GRect(icon_x, scl_y(690), ICON_SIZE_W, ICON_SIZE_H)
+    "Cell Network Type",
+    app_state->cell_state,
+    row_y + (4 * row_gap),
+    RESOURCE_ID_ALARM
   );
 }
 
@@ -359,29 +337,65 @@ void animate_delta_y(Layer *layer, int dy, int duration_ms) {
 /********************************************* Clicks *********************************************/
 
 static void up_click_handler(ClickRecognizerRef recognizer, void *context) {
-  if (s_selection > 0) {
+  // Update tray selection
+  if (s_tray_visible && s_selection > 0) {
     s_selection--;
+    layer_mark_dirty(s_tray_layer);
     layer_mark_dirty(s_info_layer);
     return;
   }
 
-  toggle_tray();
+  // If at top, toggle tray
+  if (s_info_pos_y == 0) {
+    toggle_tray();
+    return;
+  }
+
+  // Move the info layer down a page to simulate scrolling up
+  // TODO: Add animation
+  if (s_info_pos_y > 0) {
+    s_info_pos_y -= INFO_PAGE_SIZE;
+    if (s_info_pos_y < 0) {
+      s_info_pos_y = TRAY_HINT_HEIGHT;
+    }
+
+    layer_set_frame(s_info_layer, GRect(0, -s_info_pos_y, PS_DISP_W, INFO_PAGE_SIZE));
+    layer_mark_dirty(s_tray_layer);
+    layer_mark_dirty(s_info_layer);
+    return;
+  }
 }
 
 static void select_click_handler(ClickRecognizerRef recognizer, void *context) {
   if (!s_tray_visible) return;
 
-  // Toggle selected
+  // Toggle selected tray item
   comm_toggle(s_selection);
 }
 
 static void down_click_handler(ClickRecognizerRef recognizer, void *context) {
-  // Only allow selection if tray is visible
-  if (!s_tray_visible) return;
-
-  if (s_selection < TogglesMax - 1) {
+  // Update tray selection
+  if (s_tray_visible && s_selection < TogglesMax - 1) {
     s_selection++;
+    layer_mark_dirty(s_tray_layer);
     layer_mark_dirty(s_info_layer);
+    return;
+  }
+
+  // No further action if tray is not visible
+  if (s_tray_visible) return;
+
+  // Move the info layer up a page to simulate scrolling down
+  if (s_info_pos_y < (INFO_PAGE_TOTAL_H - INFO_PAGE_SIZE)) {
+    s_info_pos_y += INFO_PAGE_SIZE;
+    if (s_info_pos_y > (INFO_PAGE_TOTAL_H - INFO_PAGE_SIZE)) {
+      s_info_pos_y = INFO_PAGE_TOTAL_H - INFO_PAGE_SIZE;
+    }
+
+    layer_set_frame(s_info_layer, GRect(0, -s_info_pos_y, PS_DISP_W, INFO_PAGE_TOTAL_H));
+    layer_mark_dirty(s_tray_layer);
+    layer_mark_dirty(s_info_layer);
+    return;
   }
 }
 
@@ -397,7 +411,7 @@ static void window_load(Window *window) {
   Layer *window_layer = window_get_root_layer(s_window);
   GRect bounds = layer_get_bounds(window_layer);
 
-  s_info_layer = layer_create(grect_inset(bounds, GEdgeInsets(TRAY_HINT_HEIGHT, 0, 0, 0)));
+  s_info_layer = layer_create(GRect(0, TRAY_HINT_HEIGHT, PS_DISP_W, INFO_PAGE_TOTAL_H));
   layer_set_update_proc(s_info_layer, info_update_proc);
   layer_add_child(window_layer, s_info_layer);
 

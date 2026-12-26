@@ -13,6 +13,10 @@ static void init() {
   comm_init();
   scalable_init();
 
+#ifdef USE_TEST_DATA
+  data_use_test_data();
+#endif
+
 	main_window_push();
 }
 

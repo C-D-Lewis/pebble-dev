@@ -67,6 +67,13 @@ static void inbox_received_handler(DictionaryIterator *iter, void *context) {
       MESSAGE_KEY_SYNC_IS_CHARGING
     ) == 1;
   }
+  if (packet_contains_key(iter, MESSAGE_KEY_SYNC_CELL_STATE)) {
+    snprintf(
+      app_state->cell_state,
+      sizeof(app_state->cell_state),
+      packet_get_string(iter, MESSAGE_KEY_SYNC_CELL_STATE)
+    );
+  }
 
   // All data received, mark as synced
   app_state->sync_state = SyncStateSuccess;
@@ -98,15 +105,15 @@ void comm_init() {
 void comm_deinit() {}
 
 static void sync_timeout_handler(void *context) {
-  APP_LOG(APP_LOG_LEVEL_ERROR, "Sync timeout");
   AppState *app_state = data_get_app_state();
+
+  APP_LOG(APP_LOG_LEVEL_ERROR, "Sync timeout");
   app_state->sync_state = SyncStateTimeout;
   main_window_update();
 }
 
 void comm_request_sync() {
 #ifdef USE_TEST_DATA
-  app_timer_register(1000, data_test_data_handler, NULL);
   return;
 #endif
 
