@@ -12,12 +12,13 @@ const discoverPlugins = () => {
       if (item.actions.length) {
         item.actions.forEach((p) => {
           console.log(`Action "${p.name}" parameters:`);
-          if (p.parameters) {
+          // The structure here seems to vary a lot when there are none
+          if (p.parameters && p.parameters.properties && Object.keys(p.parameters.properties).length) {
             Object.entries(p.parameters.properties).forEach(([k, v]) => {
               console.log(` - "${k}" [${v.type}]`);
             });
           } else {
-            console.log(' - None');
+            console.log('  None');
           }
         });
       }
@@ -66,7 +67,7 @@ Pebble.addEventListener('ready', (e) => {
   discoverPlugins();
 
   // Uncomment to get data sample (including plugin UUIDs)
-  // testPluginSource('phone', 'phone_state');
+  testPluginSource('phone', 'phone_state');
   // testPluginSource('calendar', 'event');
   // testPluginSource('watch', 'switch_setting');
   // testPluginSource('watch', 'app');
@@ -76,5 +77,5 @@ Pebble.addEventListener('ready', (e) => {
   // testPluginSource('notifications', 'notification');  // Requires 'Notifications' permission
 
   // Uncomment to test actions
-  testPluginAction('00000000-0000-0000-0001-000000000008', 'ring');  // phone/find_my_phone
+  // testPluginAction('00000000-0000-0000-0001-000000000008', 'ring');  // phone/find_my_phone
 });
