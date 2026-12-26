@@ -35,6 +35,8 @@ export type PluginStats = {
   dischargeRate: number;
   /** Rate discharged over last week only as calculated in JS side */
   lastWeekRate: number;
+  /** Last observed battery charge level */
+  chargePercent: number;
   /** When stats were updated */
   updatedAt: number;
 };

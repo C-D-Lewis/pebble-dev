@@ -1,7 +1,7 @@
 {
   "name": "muninn",
   "author": "Chris Lewis",
-  "version": "1.53.0",
+  "version": "1.54.0",
   "_note": "Checklist in config.h!",
   "private": true,
   "keywords": [
@@ -164,6 +164,7 @@
             "batteryLife": ["numericValue"],
             "dischargeRate": ["numericValue"],
             "lastWeekRate": ["numericValue"],
+            "chargePercent": ["numericValue"],
             "updatedAt": ["numericValue"]
           },
           "supportsMultiple": false,

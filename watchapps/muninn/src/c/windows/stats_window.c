@@ -79,7 +79,7 @@ static void draw_row_callback(GContext *ctx, Layer *layer, MenuIndex *cell_index
         ctx,
         s_t_d_buff,
         scl_get_font(SFI_Medium),
-        GRect(scl_x_pp({.o = 30, .c = 60}), scl_y_pp({.o = 5, .e = 22}), PS_DISP_W, 50),
+        GRect(scl_x_pp({.o = 30, .c = 60}), scl_y_pp({.o = 5, .e = 22, .g = 30}), PS_DISP_W, 50),
         GTextOverflowModeTrailingEllipsis,
         GTextAlignmentLeft,
         NULL

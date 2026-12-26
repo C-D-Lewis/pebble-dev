@@ -18,7 +18,7 @@ export const loadHistory = (): HistoryItem[] => {
   if (TEST_SAMPLE_DATA) return generateTestData();
 
   try {
-    const start = Date.now();
+    // const start = Date.now();
     const arr = JSON.parse(localStorage.getItem(buildHistoryKey()) || '[]');
     // console.log(JSON.stringify(arr));
     // console.log(`loadHistory: ${arr.length} items in ${Date.now() - start}ms`);

@@ -2,6 +2,8 @@
 
 /** LocalStorage key for stats */
 const STORAGE_KEY_PLUGIN_STATS = 'PLUGIN_STATS';
+/** Value for no data available */
+const STATUS_EMPTY = -1;
 
 /**
  * Plugin to expose derived statistics from Muninn's calculations.
@@ -29,19 +31,22 @@ Pebble.registerSourceHandler(async (req, res) => {
       // THIS INTERFACE IS THE CONTRACT
       properties: {
         daysRemaining: {
-          numericValue: { value: stats.daysRemaining || -1, unit: 'days' },
+          numericValue: { value: stats.daysRemaining || STATUS_EMPTY, unit: 'days' },
         },
         batteryLife: {
-          numericValue: { value: stats.batteryLife || -1, unit: 'days' },
+          numericValue: { value: stats.batteryLife || STATUS_EMPTY, unit: 'days' },
         },
         dischargeRate: {
-          numericValue: { value: stats.dischargeRate || -1, unit: '%' },
+          numericValue: { value: stats.dischargeRate || STATUS_EMPTY, unit: '%' },
         },
         lastWeekRate: {
-          numericValue: { value: stats.lastWeekRate || -1, unit: '%' },
+          numericValue: { value: stats.lastWeekRate || STATUS_EMPTY, unit: '%' },
+        },
+        chargePercent: {
+          numericValue: { value: stats.chargePercent || STATUS_EMPTY, unit: '%' },
         },
         updatedAt: {
-          numericValue: { value: stats.updatedAt || -1, unit: 'ms' },
+          numericValue: { value: stats.updatedAt || STATUS_EMPTY, unit: 'ms' },
         },
       },
     }],

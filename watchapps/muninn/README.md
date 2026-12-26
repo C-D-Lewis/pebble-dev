@@ -64,6 +64,7 @@ consistency with watchapp.
 | `batteryLife`   | `numericValue` | Estimated total battery life in days         |
 | `dischargeRate` | `numericValue` | Current watchapp discharge rate              |
 | `lastWeekRate`  | `numericValue` | Discharge rate from previous week only       |
+| `chargePercent` | `numericValue` | Last observed battery level                  |
 | `updatedAt`     | `numericValue` | Last time the stats were updated             |
 
 To consume the plugin data, register a source handler:

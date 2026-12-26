@@ -9,7 +9,7 @@ import { HistoryItem } from '../types';
 import { ensureUploadId } from './upload';
 import { buildHistoryKey } from './util';
 import { loadHistory, saveHistory } from './history';
-import { savePluginStats } from './plugin';
+import { updatePluginData } from './plugin';
 
 /**
  * Send the watch the last seen timestamp so updates can be incremental.
@@ -43,11 +43,12 @@ export const handleGetSyncInfo = async (dict: Record<string, any>) => {
   await PebbleTS.sendAppMessage(res);
 
   // Also update the Pebble plugin
-  savePluginStats({
+  updatePluginData({
     daysRemaining: Math.round(dict.DAYS_REMAINING), // This is sent as part of watchapp response to the ready event
     batteryLife: Math.round(batteryLife),
     dischargeRate: Math.round(dict.DISCHARGE_RATE),
     lastWeekRate: Math.round(lastWeekRate),
+    chargePercent: history.length > 0 ? history[0].chargePerc : STATUS_EMPTY,
     updatedAt: now,
   });
 };
