@@ -6,7 +6,9 @@
 
 ## Introduction
 
-A Pebble watchapp that helps with Pebble plugin development.
+A Pebble watchapp that helps with Pebble plugin development, created for the
+Rebble
+[Hackathon #00(c)3](https://rebble.io/2026/12/15/a-decade-of-rebble.html).
 
 Goals:
 
