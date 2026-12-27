@@ -67,11 +67,11 @@ Pebble.addEventListener('ready', (e) => {
   discoverPlugins();
 
   // Uncomment to get data sample (including plugin UUIDs)
-  testPluginSource('phone', 'phone_state');
+  // testPluginSource('phone', 'phone_state');
   // testPluginSource('calendar', 'event');
   // testPluginSource('watch', 'switch_setting');
   // testPluginSource('watch', 'app');
-  // testPluginSource('music', 'track');
+  testPluginSource('music', 'track');
   // testPluginSource('weather', 'location');
   // testPluginSource('muninn', 'stats');
   // testPluginSource('notifications', 'notification');  // Requires 'Notifications' permission

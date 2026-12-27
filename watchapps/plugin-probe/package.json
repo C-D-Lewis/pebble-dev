@@ -1,0 +1,50 @@
+{
+  "name": "plugin-probe",
+  "author": "Chris Lewis",
+  "version": "1.0.0",
+  "_note": "Check for TEST in C and JS!!",
+  "keywords": [
+    "pebble-app"
+  ],
+  "private": true,
+  "dependencies": {
+    "pebble-packet": "^1.6.1",
+    "pebble-scalable": "^2.4.0"
+  },
+  "pebble": {
+    "displayName": "plugin-probe",
+    "uuid": "2fedf6e4-766e-4354-a2a8-a1c5ebe315db",
+    "sdkVersion": "3",
+    "enableMultiJS": true,
+    "targetPlatforms": [
+      "aplite",
+      "basalt",
+      "chalk",
+      "diorite",
+      "emery",
+      "flint",
+      "gabbro"
+    ],
+    "watchapp": {
+      "watchface": false
+    },
+    "messageKeys": [
+      "LOADING_TOTAL",
+      "PLUGIN_NAME",
+      "PLUGIN_DESCRIPTION",
+      "SRC_ACT_NAME",
+      "SRC_ACT_TYPE",
+      "SRC_ACT_DESCRIPTION",
+      "TEST_RESULT_DATA"
+    ],
+    "resources": {
+      "media": [
+        {
+          "type": "bitmap",
+          "file": "images/app_icon_large.png",
+          "name": "APP_ICON_LARGE"
+        }
+      ]
+    }
+  }
+}
