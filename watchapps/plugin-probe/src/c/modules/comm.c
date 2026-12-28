@@ -33,15 +33,15 @@ void inbox_received_handler(DictionaryIterator *iter, void *context) {
       app_state->loading_total,
       plugin->name
     );
+
+    loading_window_update();
   }
 
   // Source/Action data
 
-  loading_window_update();
-
   // If complete, push plugin_list_window
   if (app_state->loading_index >= app_state->loading_total) {
-    // plugin_list_window_push();
+    plugins_window_push();
     vibes_short_pulse();
   }
 }

@@ -41,6 +41,8 @@ const TEST_DATA = [
 const buildPluginData = () => {
   const plugins = [];
 
+  if (TEST_MODE) return TEST_DATA;
+
   Pebble
     .enumeratePlugins()
     .forEach(({ name, sources, actions }) => {

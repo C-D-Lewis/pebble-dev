@@ -9,8 +9,8 @@ static TextLayer *s_progress_layer;
 static GBitmap *s_logo_bitmap;
 static char s_progress_buff[32];
 
-static void window_load(Window *this) {
-  Layer *window_layer = window_get_root_layer(this);
+static void window_load(Window *window) {
+  Layer *window_layer = window_get_root_layer(window);
   GRect bounds = layer_get_bounds(window_layer);
 
   s_logo_bitmap = gbitmap_create_with_resource(RESOURCE_ID_APP_ICON_LARGE);
