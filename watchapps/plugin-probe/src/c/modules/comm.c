@@ -4,8 +4,11 @@ void inbox_received_handler(DictionaryIterator *iter, void *context) {
   AppState *app_state = data_get_app_state();
 
   // Progress
-  if (packet_contains_key(iter, MESSAGE_KEY_LOADING_TOTAL)) {
-    app_state->loading_total = packet_get_integer(iter, MESSAGE_KEY_LOADING_TOTAL);
+  if (packet_contains_key(iter, MESSAGE_KEY_PLUGIN_TOTAL)) {
+    app_state->plugin_total = packet_get_integer(iter, MESSAGE_KEY_PLUGIN_TOTAL);
+  }
+  if (packet_contains_key(iter, MESSAGE_KEY_SRC_ACT_TOTAL)) {
+    app_state->src_act_total = packet_get_integer(iter, MESSAGE_KEY_SRC_ACT_TOTAL);
   }
 
   // Plugin data
@@ -18,39 +21,44 @@ void inbox_received_handler(DictionaryIterator *iter, void *context) {
       packet_get_string(iter, MESSAGE_KEY_PLUGIN_NAME)
     );
     snprintf(
-      plugin->summary,
-      sizeof(plugin->summary),
+      plugin->description,
+      sizeof(plugin->description),
       "%s",
       packet_get_string(iter, MESSAGE_KEY_PLUGIN_DESCRIPTION)
     );
 
     // Increment
     app_state->loading_index++;
-    APP_LOG(
-      APP_LOG_LEVEL_DEBUG,
-      "Loaded item %d/%d: %s",
-      app_state->loading_index,
-      app_state->loading_total,
-      plugin->name
-    );
-
     loading_window_update();
+
+    // If complete, push plugin_list_window
+    if (app_state->loading_index >= app_state->plugin_total) {
+      plugins_window_push();
+    }
   }
 
   // Source/Action data
+  if (packet_contains_key(iter, MESSAGE_KEY_SRC_ACT_NAME)) {
+    SourceActionItem *sai = &app_state->sources_actions[app_state->loading_index];
 
-  // If complete, push plugin_list_window
-  if (app_state->loading_index >= app_state->loading_total) {
-    plugins_window_push();
-    vibes_short_pulse();
+    snprintf(
+      sai->name,
+      sizeof(sai->name),
+      "%s",
+      packet_get_string(iter, MESSAGE_KEY_SRC_ACT_NAME)
+    );
+    sai->type = packet_get_integer(iter, MESSAGE_KEY_SRC_ACT_TYPE);
+    snprintf(
+      sai->description,
+      sizeof(sai->description),
+      "%s",
+      packet_get_string(iter, MESSAGE_KEY_SRC_ACT_DESCRIPTION)
+    );
+
+    // Increment
+    app_state->loading_index++;
+    source_action_window_update();
   }
-}
-
-void comm_reset_progress() {
-  AppState *app_state = data_get_app_state();
-
-  app_state->loading_total = 0;
-  app_state->loading_index = 0;
 }
 
 void comm_init() {
@@ -61,3 +69,15 @@ void comm_init() {
 }
 
 void comm_deinit() {}
+
+void comm_request_src_act(int index) {
+  AppState *app_state = data_get_app_state();
+
+  app_state->loading_index = 0;
+
+  // Request the sources and actions of this list item
+  if (packet_begin()) {
+    packet_put_integer(MESSAGE_KEY_LOAD_SRC_ACT, index);
+    packet_send(NULL);
+  }
+}

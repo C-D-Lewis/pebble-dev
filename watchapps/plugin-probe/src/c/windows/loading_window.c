@@ -58,7 +58,7 @@ void loading_window_update() {
     sizeof(s_progress_buff),
     "Loading %d/%d",
     app_state->loading_index,
-    app_state->loading_total
+    app_state->plugin_total
   );
   text_layer_set_text(s_progress_layer, s_progress_buff);
 }

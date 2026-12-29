@@ -12,7 +12,7 @@
     "pebble-scalable": "^2.4.0"
   },
   "pebble": {
-    "displayName": "plugin-probe",
+    "displayName": "Plugin Probe",
     "uuid": "2fedf6e4-766e-4354-a2a8-a1c5ebe315db",
     "sdkVersion": "3",
     "enableMultiJS": true,
@@ -29,12 +29,14 @@
       "watchface": false
     },
     "messageKeys": [
-      "LOADING_TOTAL",
       "PLUGIN_NAME",
       "PLUGIN_DESCRIPTION",
+      "PLUGIN_TOTAL",
+      "LOAD_SRC_ACT",
       "SRC_ACT_NAME",
       "SRC_ACT_TYPE",
       "SRC_ACT_DESCRIPTION",
+      "SRC_ACT_TOTAL",
       "TEST_RESULT_DATA"
     ],
     "resources": {

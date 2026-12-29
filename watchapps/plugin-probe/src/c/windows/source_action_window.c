@@ -1,0 +1,93 @@
+#include "source_action_window.h"
+
+// TODO: DRY this window after hackathon
+
+#define TITLE_H scl_y(110)
+
+static Window *s_window;
+static Layer *s_title_layer;
+static MenuLayer *s_menu_layer;
+
+static void title_layer_update_proc(Layer *layer, GContext *ctx) {
+  GRect bounds = layer_get_bounds(layer);
+
+  graphics_context_set_fill_color(ctx, GColorBlack);
+  graphics_fill_rect(ctx, GRect(0, TITLE_H, bounds.size.w, 2), 0, GCornerNone);
+
+  graphics_context_set_text_color(ctx, GColorBlack);
+  graphics_draw_text(
+    ctx,
+    "Sources/Actions",
+    scl_get_font(SFI_Title),
+    GRect(0, scl_y_pp({.o = -25, .g = -10}), bounds.size.w, 100),
+    GTextOverflowModeWordWrap,
+    GTextAlignmentCenter,
+    NULL
+  );
+}
+
+static uint16_t get_num_rows_callback(MenuLayer *menu_layer, uint16_t section_index, void *context) {
+  AppState *app_state = data_get_app_state();
+
+  return app_state->src_act_total;
+}
+
+static void draw_row_callback(GContext *ctx, Layer *cell_layer, MenuIndex *cell_index, void *context) {
+  AppState *app_state = data_get_app_state();
+  SourceActionItem *sai = &app_state->sources_actions[cell_index->row];
+
+  menu_cell_basic_draw(ctx, cell_layer, sai->name, sai->description, NULL);
+}
+
+static int16_t get_cell_height_callback(struct MenuLayer *menu_layer, MenuIndex *cell_index, void *context) {
+  return scl_y(225);
+}
+
+static void select_callback(struct MenuLayer *menu_layer, MenuIndex *cell_index, void *context) {
+  AppState *app_state = data_get_app_state();
+  SourceActionItem *sai = &app_state->sources_actions[cell_index->row];
+
+  // Call source or action and go to result window
+}
+
+static void window_load(Window *window) {
+  Layer *window_layer = window_get_root_layer(window);
+  GRect bounds = layer_get_bounds(window_layer);
+
+  s_title_layer = layer_create(bounds);
+  layer_set_update_proc(s_title_layer, title_layer_update_proc);
+  layer_add_child(window_layer, s_title_layer);
+
+  s_menu_layer = menu_layer_create(grect_inset(bounds, GEdgeInsets(TITLE_H + 2, 0, 0, 0)));
+  menu_layer_set_click_config_onto_window(s_menu_layer, window);
+  menu_layer_set_callbacks(s_menu_layer, NULL, (MenuLayerCallbacks) {
+    .get_num_rows = (MenuLayerGetNumberOfRowsInSectionsCallback)get_num_rows_callback,
+    .draw_row = (MenuLayerDrawRowCallback)draw_row_callback,
+    .get_cell_height = (MenuLayerGetCellHeightCallback)get_cell_height_callback,
+    .select_click = (MenuLayerSelectCallback)select_callback,
+  });
+  layer_add_child(window_layer, menu_layer_get_layer(s_menu_layer));
+}
+
+static void window_unload(Window *window) {
+  layer_destroy(s_title_layer);
+  menu_layer_destroy(s_menu_layer);
+
+  window_destroy(window);
+  s_window = NULL;
+}
+
+void source_action_window_push() {
+  if (!s_window) {
+    s_window = window_create();
+    window_set_window_handlers(s_window, (WindowHandlers) {
+      .load = window_load,
+      .unload = window_unload,
+    });
+  }
+  window_stack_push(s_window, true);
+}
+
+void source_action_window_update() {
+  menu_layer_reload_data(s_menu_layer);
+}

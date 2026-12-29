@@ -13,10 +13,11 @@ Rebble
 Goals:
 
 - [x] Info on built-in plugins
-- [ ] List all available plugins
-- [ ] List all sources & actions details
+- [x] List all available plugins
+- [x] List all sources & actions with some details
 - [ ] Easily test a source or action (if defaults allowed)
 - [ ] Dump data to console when tested for copying
+- [ ] Menu icon, name, appstore content
 
 ## Testing watchapp
 

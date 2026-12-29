@@ -2,10 +2,7 @@
 
 static AppState s_app_state;
 
-void data_init() {
-  s_app_state.loading_total = 0;
-  s_app_state.loading_index = 0;
-}
+void data_init() {}
 
 void data_deinit() {}
 

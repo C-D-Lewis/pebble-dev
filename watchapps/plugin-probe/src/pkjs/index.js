@@ -1,28 +1,8 @@
-/** DISABLE before release! */
-const TEST_MODE = false;
-/** Test data to send instead (emulator) */
-const TEST_DATA = [
-  {
-    name: 'Phone',
-    sources: [
-      {
-        name: 'phone/phone_state',
-        propertyNames: ['battery_level', 'cell', 'wifi', 'mobile_data'],
-      },
-    ],
-    actions: [],
-  },
-  {
-    name: 'Calendar',
-    sources: [
-      {
-        name: 'calendar/event',
-        propertyNames: ['name', 'location', 'description', 'starts_at', 'ends_at', 'all_day', 'calendar'],
-      },
-    ],
-    actions: [],
-  },
-];
+/** Sourc/action type enum, match C side */
+const SourceActionType = {
+  SOURCE: 0,
+  ACTION: 1,
+};
 
 /**
  * Build array of enough plugin data for this app.
@@ -41,8 +21,6 @@ const TEST_DATA = [
 const buildPluginData = () => {
   const plugins = [];
 
-  if (TEST_MODE) return TEST_DATA;
-
   Pebble
     .enumeratePlugins()
     .forEach(({ name, sources, actions }) => {
@@ -54,6 +32,7 @@ const buildPluginData = () => {
         })),
         actions: actions.map(({ name, parameters }) => ({
           name,
+          // This structure seems to vary a lot
           parameterNames: parameters && parameters.properties && Object.keys(parameters.properties).length
             ? Object.keys(parameters.properties)
             : [],
@@ -64,6 +43,33 @@ const buildPluginData = () => {
   return plugins;
 };
 
+const sendNextSourceAction = (plugin, index, type) => {
+  const list = type === SourceActionType.SOURCE ? plugin.sources : plugin.actions;
+  if (index >= list.length) return;
+
+  const item = list[index];
+  const propArr = type === SourceActionType.SOURCE ? item.propertyNames : item.parameterNames;
+  const srcActTotal = plugin.sources.length + plugin.actions.length;
+  Pebble.sendAppMessage({
+    SRC_ACT_NAME: item.name,
+    SRC_ACT_TYPE: type,
+    SRC_ACT_DESCRIPTION: `${propArr.length} ${type === SourceActionType.SOURCE ? 'properties' : 'parameters'}`,
+    SRC_ACT_TOTAL: srcActTotal,
+  }, () => {
+    console.log(`Sent src/action ${index}`);
+
+    // Switch to actions if done here
+    const nextIndex = index + 1;
+    if (type === SourceActionType.SOURCE && nextIndex >= list.length) {
+      sendNextSourceAction(plugin, 0, SourceActionType.ACTION);
+      return;
+    }
+
+    // Carry on with sources
+    sendNextSourceAction(plugin, nextIndex, type);
+  });
+};
+
 /**
  * Send next plugin from the list
  */
@@ -72,11 +78,10 @@ const sendNextPlugin = (plugins, index) => {
   if (index >= plugins.length) return;
 
   const { name, sources, actions } = plugins[index];
-
   Pebble.sendAppMessage({
-    LOADING_TOTAL: plugins.length,
     PLUGIN_NAME: name,
     PLUGIN_DESCRIPTION: `${sources.length} sources, ${actions.length} actions`,
+    PLUGIN_TOTAL: plugins.length,
   }, () => {
     // Chain together like News Headlines
     sendNextPlugin(plugins, index + 1);
@@ -88,7 +93,20 @@ const sendNextPlugin = (plugins, index) => {
 
 Pebble.addEventListener('ready', (e) => {
   const plugins = buildPluginData();
-  console.log(JSON.stringify(plugins, null, 2));
+  // console.log(JSON.stringify(plugins, null, 2));
 
+  // Send plugins for initial menu
   sendNextPlugin(plugins, 0);
+});
+
+Pebble.addEventListener('appmessage', (e) => {
+  const { payload: dict } = e;
+  console.log(`appmessage: ${JSON.stringify(dict)}`);
+
+  // Request for the sources and actions
+  if (typeof dict.LOAD_SRC_ACT !== 'undefined') {
+    const index = dict.LOAD_SRC_ACT;
+    const plugin = buildPluginData()[index];
+    sendNextSourceAction(plugin, 0, SourceActionType.SOURCE);
+  }
 });

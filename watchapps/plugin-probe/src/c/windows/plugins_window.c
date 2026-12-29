@@ -27,14 +27,14 @@ static void title_layer_update_proc(Layer *layer, GContext *ctx) {
 static uint16_t get_num_rows_callback(MenuLayer *menu_layer, uint16_t section_index, void *context) {
   AppState *app_state = data_get_app_state();
 
-  return app_state->loading_total;
+  return app_state->plugin_total;
 }
 
 static void draw_row_callback(GContext *ctx, Layer *cell_layer, MenuIndex *cell_index, void *context) {
   AppState *app_state = data_get_app_state();
   PluginItem *plugin = &app_state->plugins[cell_index->row];
 
-  menu_cell_basic_draw(ctx, cell_layer, plugin->name, plugin->summary, NULL);
+  menu_cell_basic_draw(ctx, cell_layer, plugin->name, plugin->description, NULL);
 }
 
 static int16_t get_cell_height_callback(struct MenuLayer *menu_layer, MenuIndex *cell_index, void *context) {
@@ -43,10 +43,10 @@ static int16_t get_cell_height_callback(struct MenuLayer *menu_layer, MenuIndex 
 
 static void select_callback(struct MenuLayer *menu_layer, MenuIndex *cell_index, void *context) {
   AppState *app_state = data_get_app_state();
-  PluginItem *plugin = &app_state->plugins[cell_index->row];
 
-  // Open source/action list window
-  // source_action_window_push(plugin);
+  // Now we are loading sources and actions
+  source_action_window_push();
+  comm_request_src_act(cell_index->row);
 }
 
 static void window_load(Window *window) {
@@ -74,9 +74,6 @@ static void window_unload(Window *window) {
 
   window_destroy(window);
   s_window = NULL;
-}
-
-static void window_disappear(Window *window) {
   window_stack_pop_all(true);
 }
 
@@ -86,7 +83,6 @@ void plugins_window_push() {
     window_set_window_handlers(s_window, (WindowHandlers) {
       .load = window_load,
       .unload = window_unload,
-      .disappear = window_disappear,
     });
   }
   window_stack_push(s_window, true);

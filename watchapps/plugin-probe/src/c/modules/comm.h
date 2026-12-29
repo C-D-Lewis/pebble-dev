@@ -7,7 +7,10 @@
 
 #include "../windows/loading_window.h"
 #include "../windows/plugins_window.h"
+#include "../windows/source_action_window.h"
 
 void comm_init();
 
 void comm_deinit();
+
+void comm_request_src_act(int index);
