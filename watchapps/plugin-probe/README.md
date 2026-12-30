@@ -15,7 +15,8 @@ Goals:
 - [x] Info on built-in plugins
 - [x] List all available plugins
 - [x] List all sources & actions with some details
-- [ ] Show permissions required (app and README)
+- [x] Show permissions required (app and README)
+- [ ] Clear state when reloading new sources/actions
 - [ ] Easily test a source or action (if defaults allowed)
 - [ ] Dump data to console when tested for copying
 - [ ] Menu icon, name, appstore content
@@ -108,6 +109,8 @@ Permissions: `LaunchApps`
   - None
 
 #### Find My Phone (`00000000-0000-0000-0001-000000000008`)
+
+Permissions: `FindMyPhone`
 
 - Source `phone/find_my_phone`
   - `ringing`: `boolean`
