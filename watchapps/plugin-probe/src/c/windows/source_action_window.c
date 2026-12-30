@@ -36,11 +36,14 @@ static void draw_row_callback(GContext *ctx, Layer *cell_layer, MenuIndex *cell_
   AppState *app_state = data_get_app_state();
   SourceActionItem *sai = &app_state->sources_actions[cell_index->row];
 
-  menu_cell_basic_draw(ctx, cell_layer, sai->name, sai->description, NULL);
+  util_menu_draw(ctx, sai->name, sai->description, sai->permissions);
 }
 
 static int16_t get_cell_height_callback(struct MenuLayer *menu_layer, MenuIndex *cell_index, void *context) {
-  return scl_y(225);
+  AppState *app_state = data_get_app_state();
+  SourceActionItem *sai = &app_state->sources_actions[cell_index->row];
+
+  return strlen(sai->permissions) > 0 ? scl_y(330) : scl_y(230);
 }
 
 static void select_callback(struct MenuLayer *menu_layer, MenuIndex *cell_index, void *context) {

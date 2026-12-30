@@ -36,6 +36,7 @@
       "SRC_ACT_NAME",
       "SRC_ACT_TYPE",
       "SRC_ACT_DESCRIPTION",
+      "SRC_ACT_PERMISSIONS",
       "SRC_ACT_TOTAL",
       "TEST_RESULT_DATA"
     ],

@@ -54,6 +54,12 @@ void inbox_received_handler(DictionaryIterator *iter, void *context) {
       "%s",
       packet_get_string(iter, MESSAGE_KEY_SRC_ACT_DESCRIPTION)
     );
+    snprintf(
+      sai->permissions,
+      sizeof(sai->permissions),
+      "%s",
+      packet_get_string(iter, MESSAGE_KEY_SRC_ACT_PERMISSIONS)
+    );
 
     // Increment
     app_state->loading_index++;

@@ -23,6 +23,7 @@ typedef struct {
   char name[32];
   int type;
   char description[32];
+  char permissions[64];
 } SourceActionItem;
 
 typedef struct {

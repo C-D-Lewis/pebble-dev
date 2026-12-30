@@ -34,7 +34,7 @@ static void draw_row_callback(GContext *ctx, Layer *cell_layer, MenuIndex *cell_
   AppState *app_state = data_get_app_state();
   PluginItem *plugin = &app_state->plugins[cell_index->row];
 
-  menu_cell_basic_draw(ctx, cell_layer, plugin->name, plugin->description, NULL);
+  util_menu_draw(ctx, plugin->name, plugin->description, NULL);
 }
 
 static int16_t get_cell_height_callback(struct MenuLayer *menu_layer, MenuIndex *cell_index, void *context) {

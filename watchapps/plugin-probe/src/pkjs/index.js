@@ -23,19 +23,24 @@ const buildPluginData = () => {
 
   Pebble
     .enumeratePlugins()
-    .forEach(({ name, sources, actions }) => {
+    .forEach((p) => {
+      // console.log(JSON.stringify(p, null, 2));
+
+      const { name, sources, actions } = p;
       plugins.push({
         name,
-        sources: sources.map(({ category, items, properties }) => ({
+        sources: sources.map(({ category, items, properties, callerPermissions }) => ({
           name: `${category}/${items[0]}`,
           propertyNames: Object.keys(properties),
+          permissions: (callerPermissions || []).map(p => p.name),
         })),
-        actions: actions.map(({ name, parameters }) => ({
+        actions: actions.map(({ name, parameters, callerPermissions }) => ({
           name,
           // This structure seems to vary a lot
           parameterNames: parameters && parameters.properties && Object.keys(parameters.properties).length
             ? Object.keys(parameters.properties)
             : [],
+          permissions: (callerPermissions || []).map(p => p.name),
         })),
       });
     });
@@ -48,15 +53,17 @@ const sendNextSourceAction = (plugin, index, type) => {
   if (index >= list.length) return;
 
   const item = list[index];
-  const propArr = type === SourceActionType.SOURCE ? item.propertyNames : item.parameterNames;
+  const { name, propertyNames, parameterNames, permissions } = item;
+  const propArr = type === SourceActionType.SOURCE ? propertyNames : parameterNames;
   const srcActTotal = plugin.sources.length + plugin.actions.length;
   Pebble.sendAppMessage({
-    SRC_ACT_NAME: item.name,
+    SRC_ACT_NAME: name,
     SRC_ACT_TYPE: type,
     SRC_ACT_DESCRIPTION: `${propArr.length} ${type === SourceActionType.SOURCE ? 'properties' : 'parameters'}`,
+    SRC_ACT_PERMISSIONS: permissions && permissions.length ? `Perms: ${permissions.join(', ')}` : '',
     SRC_ACT_TOTAL: srcActTotal,
   }, () => {
-    console.log(`Sent src/action ${index}`);
+    // console.log(`Sent src/action ${index}`);
 
     // Switch to actions if done here
     const nextIndex = index + 1;
@@ -65,7 +72,6 @@ const sendNextSourceAction = (plugin, index, type) => {
       return;
     }
 
-    // Carry on with sources
     sendNextSourceAction(plugin, nextIndex, type);
   });
 };
@@ -85,9 +91,6 @@ const sendNextPlugin = (plugins, index) => {
   }, () => {
     // Chain together like News Headlines
     sendNextPlugin(plugins, index + 1);
-  }, (e) => {
-    console.error(`Failed to send plugin data for ${name}`);
-    console.log(e);
   });
 };
 

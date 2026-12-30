@@ -1,0 +1,1140 @@
+[
+  {
+    "uuid": "00000000-0000-0000-0001-000000000001",
+    "name": "Phone",
+    "sources": [
+      {
+        "category": "phone",
+        "items": [
+          "phone_state"
+        ],
+        "properties": {
+          "battery_level": [
+            "numericValue",
+            "shortText"
+          ],
+          "cell": [
+            "shortText"
+          ],
+          "wifi": [
+            "boolean",
+            "shortText"
+          ],
+          "mobile_data": [
+            "boolean",
+            "shortText"
+          ]
+        },
+        "suggestedRefreshIntervalSec": 60
+      }
+    ],
+    "actions": []
+  },
+  {
+    "uuid": "00000000-0000-0000-0001-000000000004",
+    "name": "Calendar",
+    "sources": [
+      {
+        "category": "calendar",
+        "items": [
+          "event"
+        ],
+        "properties": {
+          "name": [
+            "shortText",
+            "longText"
+          ],
+          "location": [
+            "shortText",
+            "longText"
+          ],
+          "starts_at": [
+            "shortText",
+            "longText",
+            "timestamp"
+          ],
+          "ends_at": [
+            "shortText",
+            "timestamp"
+          ],
+          "all_day": [
+            "boolean"
+          ],
+          "calendar": [
+            "shortText"
+          ]
+        },
+        "supportsMultiple": true,
+        "callerPermissions": [
+          {
+            "name": "Calendar"
+          }
+        ]
+      }
+    ],
+    "actions": []
+  },
+  {
+    "uuid": "00000000-0000-0000-0001-000000000006",
+    "name": "Watch Settings",
+    "sources": [
+      {
+        "category": "watch",
+        "items": [
+          "switch_setting"
+        ],
+        "properties": {
+          "name": [
+            "shortText"
+          ],
+          "value": [
+            "boolean"
+          ]
+        },
+        "supportsMultiple": true,
+        "callerPermissions": [
+          {
+            "name": "ReadWatchSettings"
+          }
+        ]
+      },
+      {
+        "category": "watch",
+        "items": [
+          "number_setting"
+        ],
+        "properties": {
+          "name": [
+            "shortText"
+          ],
+          "value": [
+            "numericValue"
+          ]
+        },
+        "supportsMultiple": true,
+        "callerPermissions": [
+          {
+            "name": "ReadWatchSettings"
+          }
+        ]
+      },
+      {
+        "category": "watch",
+        "items": [
+          "text_setting"
+        ],
+        "properties": {
+          "name": [
+            "shortText"
+          ],
+          "value": [
+            "shortText"
+          ]
+        },
+        "supportsMultiple": true,
+        "callerPermissions": [
+          {
+            "name": "ReadWatchSettings"
+          }
+        ]
+      },
+      {
+        "category": "watch",
+        "items": [
+          "app_setting"
+        ],
+        "properties": {
+          "name": [
+            "shortText"
+          ],
+          "value": [
+            "longText"
+          ]
+        },
+        "supportsMultiple": true,
+        "callerPermissions": [
+          {
+            "name": "ReadWatchSettings"
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "description": "Turn a setting that is a switch on or off.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "instanceId": {
+              "type": "string",
+              "description": "Id from watch/switch_setting."
+            },
+            "on": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "instanceId",
+            "on"
+          ]
+        },
+        "targets": [
+          "watch/switch_setting/value"
+        ],
+        "callerPermissions": [
+          {
+            "name": "WriteWatchSettings"
+          }
+        ],
+        "name": "set_on"
+      },
+      {
+        "description": "Set a setting to a value: `on`/`off` for a switch, one of the choices by the name it is shown under, a number, a time range like `22:00-07:00`, or the uuid of the app a quick-launch button should open — empty to leave the button unassigned.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "instanceId": {
+              "type": "string",
+              "description": "Id from any watch source."
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "instanceId",
+            "value"
+          ]
+        },
+        "targets": [
+          "watch/switch_setting/value",
+          "watch/number_setting/value",
+          "watch/text_setting/value",
+          "watch/app_setting/value"
+        ],
+        "callerPermissions": [
+          {
+            "name": "WriteWatchSettings"
+          }
+        ],
+        "name": "set_value"
+      }
+    ]
+  },
+  {
+    "uuid": "00000000-0000-0000-0001-000000000007",
+    "name": "Watch State",
+    "sources": [],
+    "actions": [
+      {
+        "description": "Open an app or watchface on the watch, by its uuid. It has to be in the user's locker.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "uuid": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "uuid"
+          ]
+        },
+        "callerPermissions": [
+          {
+            "name": "LaunchApps"
+          }
+        ],
+        "name": "launch_app"
+      },
+      {
+        "description": "Go back to the app or watchface that was running before the current one.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": []
+        },
+        "callerPermissions": [
+          {
+            "name": "LaunchApps"
+          }
+        ],
+        "name": "launch_previous_app"
+      }
+    ]
+  },
+  {
+    "uuid": "00000000-0000-0000-0001-000000000003",
+    "name": "Music",
+    "sources": [
+      {
+        "category": "music",
+        "items": [
+          "track"
+        ],
+        "properties": {
+          "title": [
+            "shortText",
+            "longText"
+          ],
+          "artist": [
+            "shortText",
+            "longText"
+          ],
+          "album": [
+            "shortText",
+            "longText"
+          ],
+          "playing": [
+            "boolean",
+            "shortText"
+          ],
+          "artwork": [
+            "image"
+          ]
+        },
+        "callerPermissions": [
+          {
+            "name": "ReadMusic"
+          }
+        ],
+        "suggestedRefreshIntervalSec": 5
+      }
+    ],
+    "actions": [
+      {
+        "description": "Resume or pause playback.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "on": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "on"
+          ]
+        },
+        "targets": [
+          "music/track/playing"
+        ],
+        "callerPermissions": [
+          {
+            "name": "ControlMusic"
+          }
+        ],
+        "name": "set_playing"
+      },
+      {
+        "description": "Skip to the next track.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": []
+        },
+        "targets": [
+          "music/track"
+        ],
+        "callerPermissions": [
+          {
+            "name": "ControlMusic"
+          }
+        ],
+        "name": "next_track"
+      },
+      {
+        "description": "Go back to the previous track.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": []
+        },
+        "targets": [
+          "music/track"
+        ],
+        "callerPermissions": [
+          {
+            "name": "ControlMusic"
+          }
+        ],
+        "name": "previous_track"
+      }
+    ]
+  },
+  {
+    "uuid": "00000000-0000-0000-0001-000000000005",
+    "name": "Notifications",
+    "sources": [
+      {
+        "category": "notifications",
+        "items": [
+          "notification"
+        ],
+        "properties": {
+          "name": [
+            "shortText",
+            "longText"
+          ],
+          "body": [
+            "shortText",
+            "longText"
+          ],
+          "app": [
+            "shortText"
+          ],
+          "app_icon": [
+            "image"
+          ]
+        },
+        "supportsMultiple": true,
+        "callerPermissions": [
+          {
+            "name": "Notifications"
+          }
+        ],
+        "suggestedRefreshIntervalSec": 30
+      }
+    ],
+    "actions": []
+  },
+  {
+    "uuid": "00000000-0000-0000-0001-000000000002",
+    "name": "Weather",
+    "sources": [
+      {
+        "category": "weather",
+        "items": [
+          "location"
+        ],
+        "properties": {
+          "name": [
+            "shortText"
+          ],
+          "temperature": [
+            "shortText",
+            "longText",
+            "numericValue"
+          ],
+          "feels_like": [
+            "shortText",
+            "longText",
+            "numericValue"
+          ],
+          "high": [
+            "shortText",
+            "longText",
+            "numericValue"
+          ],
+          "low": [
+            "shortText",
+            "longText",
+            "numericValue"
+          ],
+          "condition": [
+            "shortText",
+            "longText",
+            "icon",
+            "image"
+          ],
+          "condition_code": [
+            "longText"
+          ],
+          "uv_index": [
+            "numericValue",
+            "shortText"
+          ],
+          "precipitation": [
+            "numericValue",
+            "shortText"
+          ]
+        },
+        "supportsMultiple": true,
+        "callerPermissions": [
+          {
+            "name": "Location"
+          }
+        ],
+        "suggestedRefreshIntervalSec": 900
+      },
+      {
+        "category": "weather",
+        "items": [
+          "hour"
+        ],
+        "properties": {
+          "temperature": [
+            "numericValue",
+            "shortText"
+          ],
+          "condition": [
+            "shortText",
+            "icon",
+            "image"
+          ],
+          "condition_code": [
+            "longText"
+          ]
+        },
+        "supportsMultiple": true,
+        "callerPermissions": [
+          {
+            "name": "Location"
+          }
+        ],
+        "suggestedRefreshIntervalSec": 900
+      }
+    ],
+    "actions": []
+  },
+  {
+    "uuid": "00000000-0000-0000-0001-000000000009",
+    "name": "Preferences",
+    "sources": [
+      {
+        "category": "preferences",
+        "items": [
+          "units"
+        ],
+        "properties": {
+          "locale": [
+            "shortText"
+          ],
+          "temperature": [
+            "shortText"
+          ],
+          "distance": [
+            "shortText"
+          ],
+          "wind_speed": [
+            "shortText"
+          ],
+          "pressure": [
+            "shortText"
+          ],
+          "precipitation": [
+            "shortText"
+          ],
+          "clock": [
+            "shortText"
+          ]
+        }
+      },
+      {
+        "category": "preferences",
+        "items": [
+          "complications"
+        ],
+        "properties": {
+          "category": [
+            "shortText"
+          ],
+          "item": [
+            "shortText"
+          ],
+          "index": [
+            "numericValue"
+          ],
+          "property": [
+            "shortText"
+          ]
+        },
+        "supportsMultiple": true
+      },
+      {
+        "category": "preferences",
+        "items": [
+          "weather_location"
+        ],
+        "properties": {
+          "name": [
+            "shortText"
+          ],
+          "latitude": [
+            "numericValue"
+          ],
+          "longitude": [
+            "numericValue"
+          ],
+          "current": [
+            "boolean"
+          ]
+        },
+        "supportsMultiple": true,
+        "callerPermissions": [
+          {
+            "name": "Location"
+          }
+        ]
+      }
+    ],
+    "actions": []
+  },
+  {
+    "uuid": "00000000-0000-0000-0001-000000000001",
+    "name": "Phone",
+    "sources": [
+      {
+        "category": "phone",
+        "items": [
+          "phone_state"
+        ],
+        "properties": {
+          "battery_level": [
+            "numericValue",
+            "shortText"
+          ],
+          "cell": [
+            "shortText"
+          ],
+          "wifi": [
+            "boolean",
+            "shortText"
+          ],
+          "mobile_data": [
+            "boolean",
+            "shortText"
+          ]
+        },
+        "suggestedRefreshIntervalSec": 60
+      }
+    ],
+    "actions": []
+  },
+  {
+    "uuid": "00000000-0000-0000-0001-000000000004",
+    "name": "Calendar",
+    "sources": [
+      {
+        "category": "calendar",
+        "items": [
+          "event"
+        ],
+        "properties": {
+          "name": [
+            "shortText",
+            "longText"
+          ],
+          "location": [
+            "shortText",
+            "longText"
+          ],
+          "starts_at": [
+            "shortText",
+            "longText",
+            "timestamp"
+          ],
+          "ends_at": [
+            "shortText",
+            "timestamp"
+          ],
+          "all_day": [
+            "boolean"
+          ],
+          "calendar": [
+            "shortText"
+          ]
+        },
+        "supportsMultiple": true,
+        "callerPermissions": [
+          {
+            "name": "Calendar"
+          }
+        ]
+      }
+    ],
+    "actions": []
+  },
+  {
+    "uuid": "00000000-0000-0000-0001-000000000006",
+    "name": "Watch Settings",
+    "sources": [
+      {
+        "category": "watch",
+        "items": [
+          "switch_setting"
+        ],
+        "properties": {
+          "name": [
+            "shortText"
+          ],
+          "value": [
+            "boolean"
+          ]
+        },
+        "supportsMultiple": true,
+        "callerPermissions": [
+          {
+            "name": "ReadWatchSettings"
+          }
+        ]
+      },
+      {
+        "category": "watch",
+        "items": [
+          "number_setting"
+        ],
+        "properties": {
+          "name": [
+            "shortText"
+          ],
+          "value": [
+            "numericValue"
+          ]
+        },
+        "supportsMultiple": true,
+        "callerPermissions": [
+          {
+            "name": "ReadWatchSettings"
+          }
+        ]
+      },
+      {
+        "category": "watch",
+        "items": [
+          "text_setting"
+        ],
+        "properties": {
+          "name": [
+            "shortText"
+          ],
+          "value": [
+            "shortText"
+          ]
+        },
+        "supportsMultiple": true,
+        "callerPermissions": [
+          {
+            "name": "ReadWatchSettings"
+          }
+        ]
+      },
+      {
+        "category": "watch",
+        "items": [
+          "app_setting"
+        ],
+        "properties": {
+          "name": [
+            "shortText"
+          ],
+          "value": [
+            "longText"
+          ]
+        },
+        "supportsMultiple": true,
+        "callerPermissions": [
+          {
+            "name": "ReadWatchSettings"
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "description": "Turn a setting that is a switch on or off.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "instanceId": {
+              "type": "string",
+              "description": "Id from watch/switch_setting."
+            },
+            "on": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "instanceId",
+            "on"
+          ]
+        },
+        "targets": [
+          "watch/switch_setting/value"
+        ],
+        "callerPermissions": [
+          {
+            "name": "WriteWatchSettings"
+          }
+        ],
+        "name": "set_on"
+      },
+      {
+        "description": "Set a setting to a value: `on`/`off` for a switch, one of the choices by the name it is shown under, a number, a time range like `22:00-07:00`, or the uuid of the app a quick-launch button should open — empty to leave the button unassigned.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "instanceId": {
+              "type": "string",
+              "description": "Id from any watch source."
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "instanceId",
+            "value"
+          ]
+        },
+        "targets": [
+          "watch/switch_setting/value",
+          "watch/number_setting/value",
+          "watch/text_setting/value",
+          "watch/app_setting/value"
+        ],
+        "callerPermissions": [
+          {
+            "name": "WriteWatchSettings"
+          }
+        ],
+        "name": "set_value"
+      }
+    ]
+  },
+  {
+    "uuid": "00000000-0000-0000-0001-000000000007",
+    "name": "Watch State",
+    "sources": [],
+    "actions": [
+      {
+        "description": "Open an app or watchface on the watch, by its uuid. It has to be in the user's locker.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "uuid": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "uuid"
+          ]
+        },
+        "callerPermissions": [
+          {
+            "name": "LaunchApps"
+          }
+        ],
+        "name": "launch_app"
+      },
+      {
+        "description": "Go back to the app or watchface that was running before the current one.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": []
+        },
+        "callerPermissions": [
+          {
+            "name": "LaunchApps"
+          }
+        ],
+        "name": "launch_previous_app"
+      }
+    ]
+  },
+  {
+    "uuid": "00000000-0000-0000-0001-000000000003",
+    "name": "Music",
+    "sources": [
+      {
+        "category": "music",
+        "items": [
+          "track"
+        ],
+        "properties": {
+          "title": [
+            "shortText",
+            "longText"
+          ],
+          "artist": [
+            "shortText",
+            "longText"
+          ],
+          "album": [
+            "shortText",
+            "longText"
+          ],
+          "playing": [
+            "boolean",
+            "shortText"
+          ],
+          "artwork": [
+            "image"
+          ]
+        },
+        "callerPermissions": [
+          {
+            "name": "ReadMusic"
+          }
+        ],
+        "suggestedRefreshIntervalSec": 5
+      }
+    ],
+    "actions": [
+      {
+        "description": "Resume or pause playback.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "on": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "on"
+          ]
+        },
+        "targets": [
+          "music/track/playing"
+        ],
+        "callerPermissions": [
+          {
+            "name": "ControlMusic"
+          }
+        ],
+        "name": "set_playing"
+      },
+      {
+        "description": "Skip to the next track.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": []
+        },
+        "targets": [
+          "music/track"
+        ],
+        "callerPermissions": [
+          {
+            "name": "ControlMusic"
+          }
+        ],
+        "name": "next_track"
+      },
+      {
+        "description": "Go back to the previous track.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": []
+        },
+        "targets": [
+          "music/track"
+        ],
+        "callerPermissions": [
+          {
+            "name": "ControlMusic"
+          }
+        ],
+        "name": "previous_track"
+      }
+    ]
+  },
+  {
+    "uuid": "00000000-0000-0000-0001-000000000005",
+    "name": "Notifications",
+    "sources": [
+      {
+        "category": "notifications",
+        "items": [
+          "notification"
+        ],
+        "properties": {
+          "name": [
+            "shortText",
+            "longText"
+          ],
+          "body": [
+            "shortText",
+            "longText"
+          ],
+          "app": [
+            "shortText"
+          ],
+          "app_icon": [
+            "image"
+          ]
+        },
+        "supportsMultiple": true,
+        "callerPermissions": [
+          {
+            "name": "Notifications"
+          }
+        ],
+        "suggestedRefreshIntervalSec": 30
+      }
+    ],
+    "actions": []
+  },
+  {
+    "uuid": "00000000-0000-0000-0001-000000000002",
+    "name": "Weather",
+    "sources": [
+      {
+        "category": "weather",
+        "items": [
+          "location"
+        ],
+        "properties": {
+          "name": [
+            "shortText"
+          ],
+          "temperature": [
+            "shortText",
+            "longText",
+            "numericValue"
+          ],
+          "feels_like": [
+            "shortText",
+            "longText",
+            "numericValue"
+          ],
+          "high": [
+            "shortText",
+            "longText",
+            "numericValue"
+          ],
+          "low": [
+            "shortText",
+            "longText",
+            "numericValue"
+          ],
+          "condition": [
+            "shortText",
+            "longText",
+            "icon",
+            "image"
+          ],
+          "condition_code": [
+            "longText"
+          ],
+          "uv_index": [
+            "numericValue",
+            "shortText"
+          ],
+          "precipitation": [
+            "numericValue",
+            "shortText"
+          ]
+        },
+        "supportsMultiple": true,
+        "callerPermissions": [
+          {
+            "name": "Location"
+          }
+        ],
+        "suggestedRefreshIntervalSec": 900
+      },
+      {
+        "category": "weather",
+        "items": [
+          "hour"
+        ],
+        "properties": {
+          "temperature": [
+            "numericValue",
+            "shortText"
+          ],
+          "condition": [
+            "shortText",
+            "icon",
+            "image"
+          ],
+          "condition_code": [
+            "longText"
+          ]
+        },
+        "supportsMultiple": true,
+        "callerPermissions": [
+          {
+            "name": "Location"
+          }
+        ],
+        "suggestedRefreshIntervalSec": 900
+      }
+    ],
+    "actions": []
+  },
+  {
+    "uuid": "00000000-0000-0000-0001-000000000009",
+    "name": "Preferences",
+    "sources": [
+      {
+        "category": "preferences",
+        "items": [
+          "units"
+        ],
+        "properties": {
+          "locale": [
+            "shortText"
+          ],
+          "temperature": [
+            "shortText"
+          ],
+          "distance": [
+            "shortText"
+          ],
+          "wind_speed": [
+            "shortText"
+          ],
+          "pressure": [
+            "shortText"
+          ],
+          "precipitation": [
+            "shortText"
+          ],
+          "clock": [
+            "shortText"
+          ]
+        }
+      },
+      {
+        "category": "preferences",
+        "items": [
+          "complications"
+        ],
+        "properties": {
+          "category": [
+            "shortText"
+          ],
+          "item": [
+            "shortText"
+          ],
+          "index": [
+            "numericValue"
+          ],
+          "property": [
+            "shortText"
+          ]
+        },
+        "supportsMultiple": true
+      },
+      {
+        "category": "preferences",
+        "items": [
+          "weather_location"
+        ],
+        "properties": {
+          "name": [
+            "shortText"
+          ],
+          "latitude": [
+            "numericValue"
+          ],
+          "longitude": [
+            "numericValue"
+          ],
+          "current": [
+            "boolean"
+          ]
+        },
+        "supportsMultiple": true,
+        "callerPermissions": [
+          {
+            "name": "Location"
+          }
+        ]
+      }
+    ],
+    "actions": []
+  }
+]
