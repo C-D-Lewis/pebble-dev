@@ -19,7 +19,7 @@ static void title_layer_update_proc(Layer *layer, GContext *ctx) {
     ctx,
     "Sources/Actions",
     scl_get_font(SFI_Title),
-    GRect(0, scl_y_pp({.o = -25, .g = -10}), bounds.size.w, 100),
+    GRect(0, scl_y_pp({.o = -25, .g = 1}), bounds.size.w, 100),
     GTextOverflowModeWordWrap,
     GTextAlignmentCenter,
     NULL

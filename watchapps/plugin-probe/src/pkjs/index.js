@@ -45,7 +45,7 @@ const buildPluginData = () => {
       });
     });
 
-  return plugins;
+  return plugins.sort((a, b) => a.name.localeCompare(b.name));
 };
 
 const sendNextSourceAction = (plugin, index, type) => {

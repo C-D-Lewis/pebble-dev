@@ -53,6 +53,8 @@ trigger actions with the listed parameters.
 
 #### Calendar (`00000000-0000-0000-0001-000000000004`)
 
+Permissions: `Calendar`
+
 - Source `calendar/event`
   - `name`: `shortText`, `longText`
   - `location`: `shortText`, `longText`
@@ -63,6 +65,8 @@ trigger actions with the listed parameters.
   - `calendar`: `shortText`
 
 #### Watch Settings (`00000000-0000-0000-0001-000000000006`)
+
+Permissions: `ReadWatchSettings`, `WriteWatchSettings`
 
 - Source `watch/switch_setting`
   - `name`: `shortText`
@@ -90,6 +94,8 @@ trigger actions with the listed parameters.
 
 #### Watch State (`00000000-0000-0000-0001-000000000007`)
 
+Permissions: `LaunchApps`
+
 - Source `watch/app`
   - `name`: `shortText`
   - `type`: `shortText`
@@ -114,6 +120,8 @@ trigger actions with the listed parameters.
 
 #### Music (`00000000-0000-0000-0001-000000000003`)
 
+Permissions: `ReadMusic`, `ControlMusic`
+
 - Source `music/track`
   - `title`: `shortText`, `longText`
   - `artist`: `shortText`, `longText`
@@ -131,6 +139,8 @@ trigger actions with the listed parameters.
   - None
 
 #### Notifications (`00000000-0000-0000-0001-000000000005`)
+
+Permissions: `Notifications`
 
 - Source `notifications/notification`
   - `name`: `shortText`, `longText`
@@ -187,6 +197,8 @@ trigger actions with the listed parameters.
 
 #### Weather (`00000000-0000-0000-0001-000000000002`)
 
+Permissions: `Location`
+
 - Source `weather/location`
   - `name`: `shortText`
   - `temperature`: `shortText`, `longText`, `numericValue`
@@ -217,6 +229,8 @@ trigger actions with the listed parameters.
   - `sunset`: `timestamp`
 
 #### Preferences (`00000000-0000-0000-0001-000000000009`)
+
+Permissions: `Location`
 
 - Source `preferences/units`
   - `locale`: `shortText`
