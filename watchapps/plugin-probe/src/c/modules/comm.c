@@ -79,7 +79,11 @@ void comm_deinit() {}
 void comm_request_src_act(int index) {
   AppState *app_state = data_get_app_state();
 
+  // Reset data that needs resetting
   app_state->loading_index = 0;
+  for(int i = 0; i < app_state->src_act_total; i++) {
+    app_state->sources_actions[i].permissions[0] = '\0';
+  }
 
   // Request the sources and actions of this list item
   if (packet_begin()) {

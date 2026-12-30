@@ -16,7 +16,6 @@ Goals:
 - [x] List all available plugins
 - [x] List all sources & actions with some details
 - [x] Show permissions required (app and README)
-- [ ] Clear state when reloading new sources/actions
 - [ ] Easily test a source or action (if defaults allowed)
 - [ ] Dump data to console when tested for copying
 - [ ] Menu icon, name, appstore content
