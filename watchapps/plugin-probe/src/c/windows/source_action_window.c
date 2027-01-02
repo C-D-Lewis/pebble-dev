@@ -29,12 +29,20 @@ static void title_layer_update_proc(Layer *layer, GContext *ctx) {
 static uint16_t get_num_rows_callback(MenuLayer *menu_layer, uint16_t section_index, void *context) {
   AppState *app_state = data_get_app_state();
 
-  return app_state->src_act_total;
+  const int num = app_state->src_act_total;
+  return num == 0 ? 1 : num;
 }
 
 static void draw_row_callback(GContext *ctx, Layer *cell_layer, MenuIndex *cell_index, void *context) {
   AppState *app_state = data_get_app_state();
   SourceActionItem *sai = &app_state->sources_actions[cell_index->row];
+
+  // Loading state
+  const int num = app_state->src_act_total;
+  if (num == 0) {
+    util_menu_draw(ctx, "Loading...", "...", NULL);
+    return;
+  }
 
   util_menu_draw(ctx, sai->name, sai->description, sai->permissions);
 }
@@ -50,7 +58,17 @@ static void select_callback(struct MenuLayer *menu_layer, MenuIndex *cell_index,
   AppState *app_state = data_get_app_state();
   SourceActionItem *sai = &app_state->sources_actions[cell_index->row];
 
+  // Go to results
+  result_window_push();
+
   // Call source or action and go to result window
+  // Source requires category/item, action requires UUID & action name
+  if (sai->type == SourceActionTypeSource) {
+    comm_request_test_source(sai->name);
+  } else {
+    // Actions
+    comm_request_test_action(sai->plugin_uuid, sai->name);
+  }
 }
 
 static void window_load(Window *window) {

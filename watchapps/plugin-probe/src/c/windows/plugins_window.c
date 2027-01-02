@@ -27,12 +27,20 @@ static void title_layer_update_proc(Layer *layer, GContext *ctx) {
 static uint16_t get_num_rows_callback(MenuLayer *menu_layer, uint16_t section_index, void *context) {
   AppState *app_state = data_get_app_state();
 
-  return app_state->plugin_total;
+  const int num = app_state->plugin_total;
+  return num == 0 ? 1 : num;
 }
 
 static void draw_row_callback(GContext *ctx, Layer *cell_layer, MenuIndex *cell_index, void *context) {
   AppState *app_state = data_get_app_state();
   PluginItem *plugin = &app_state->plugins[cell_index->row];
+
+  // Loading state
+  const int num = app_state->plugin_total;
+  if (num == 0) {
+    util_menu_draw(ctx, "Loading...", "...", NULL);
+    return;
+  }
 
   util_menu_draw(ctx, plugin->name, plugin->description, NULL);
 }

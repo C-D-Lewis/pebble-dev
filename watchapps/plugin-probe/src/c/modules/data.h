@@ -24,6 +24,7 @@ typedef struct {
   int type;
   char description[32];
   char permissions[64];
+  char plugin_uuid[32];
 } SourceActionItem;
 
 typedef struct {
@@ -37,7 +38,7 @@ typedef struct {
   // Loaded sources and actions
   SourceActionItem sources_actions[64];
   // Text formatted in JS of source or action test result
-  char test_result[256];
+  char test_result[512];
 } AppState;
 
 void data_init();

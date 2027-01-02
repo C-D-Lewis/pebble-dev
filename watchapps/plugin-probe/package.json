@@ -37,7 +37,10 @@
       "SRC_ACT_TYPE",
       "SRC_ACT_DESCRIPTION",
       "SRC_ACT_PERMISSIONS",
+      "SRC_ACT_PLUGIN_UUID",
       "SRC_ACT_TOTAL",
+      "TEST_SRC_ACT_NAME",
+      "TEST_SRC_ACT_PLUGIN_UUID",
       "TEST_RESULT_DATA"
     ],
     "resources": {
@@ -46,6 +49,12 @@
           "type": "bitmap",
           "file": "images/app_icon_large.png",
           "name": "APP_ICON_LARGE"
+        },
+        {
+          "type": "bitmap",
+          "file": "images/app_icon.png",
+          "name": "APP_ICON",
+          "menuIcon": true
         }
       ]
     }

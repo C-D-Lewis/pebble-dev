@@ -60,10 +60,28 @@ void inbox_received_handler(DictionaryIterator *iter, void *context) {
       "%s",
       packet_get_string(iter, MESSAGE_KEY_SRC_ACT_PERMISSIONS)
     );
+    snprintf(
+      sai->plugin_uuid,
+      sizeof(sai->plugin_uuid),
+      "%s",
+      packet_get_string(iter, MESSAGE_KEY_SRC_ACT_PLUGIN_UUID)
+    );
 
     // Increment
     app_state->loading_index++;
     source_action_window_update();
+  }
+
+  // Test result
+  if (packet_contains_key(iter, MESSAGE_KEY_TEST_RESULT_DATA)) {
+    snprintf(
+      app_state->test_result,
+      sizeof(app_state->test_result),
+      "%s",
+      packet_get_string(iter, MESSAGE_KEY_TEST_RESULT_DATA)
+    );
+
+    result_window_update();
   }
 }
 
@@ -79,8 +97,9 @@ void comm_deinit() {}
 void comm_request_src_act(int index) {
   AppState *app_state = data_get_app_state();
 
-  // Reset data that needs resetting
+  // Reset data that needs resetting for each set of sources/actions
   app_state->loading_index = 0;
+  app_state->src_act_total = 0;
   for(int i = 0; i < app_state->src_act_total; i++) {
     app_state->sources_actions[i].permissions[0] = '\0';
   }
@@ -88,6 +107,21 @@ void comm_request_src_act(int index) {
   // Request the sources and actions of this list item
   if (packet_begin()) {
     packet_put_integer(MESSAGE_KEY_LOAD_SRC_ACT, index);
+    packet_send(NULL);
+  }
+}
+
+void comm_request_test_source(char *name) {
+  if (packet_begin()) {
+    packet_put_string(MESSAGE_KEY_TEST_SRC_ACT_NAME, name);
+    packet_send(NULL);
+  }
+}
+
+void comm_request_test_action(char *plugin_uuid, char *name) {
+  if (packet_begin()) {
+    packet_put_string(MESSAGE_KEY_TEST_SRC_ACT_PLUGIN_UUID, plugin_uuid);
+    packet_put_string(MESSAGE_KEY_TEST_SRC_ACT_NAME, name);
     packet_send(NULL);
   }
 }
